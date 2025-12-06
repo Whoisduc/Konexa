@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Ruang Rapat Utama</title>
+    <!-- Muat Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Slate-900 / Dark background for meeting */
+            overflow: hidden; /* Prevent body scroll */
+        }
+        
+        /* Layout Utama */
+        #meeting-app {
+            display: grid;
+            grid-template-rows: auto 1fr auto; /* Header | Main Content | Controls */
+            height: 100vh;
+        }
+
+        /* Area Video */
+        #video-grid-container {
+            padding: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto; /* Scrollable if many videos */
+            position: relative;
+        }
+
+        .video-grid {
+            display: grid;
+            gap: 0.5rem;
+            width: 100%;
+            height: 100%;
+            max-width: 1600px;
+        }
+
+        .video-tile {
+            position: relative;
+            background-color: #1e293b; /* Slate-800 */
+            border-radius: 0.75rem;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid transparent;
+            transition: border-color 0.3s;
+        }
+        
+        .speaker-highlight {
+            border-color: #f59e0b; /* Amber-500 */
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+        }
+
+        .video-overlay {
+            position: absolute;
+            bottom: 0.5rem;
+            left: 0.5rem;
+            background-color: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        /* Panel Samping (Side Panel) */
+        #side-panel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            max-width: 320px;
+            height: 100vh;
+            background-color: #1e293b; /* Slate-800 */
+            box-shadow: -4px 0 15px rgba(0, 0, 0, 0.5);
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+            z-index: 40;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #side-panel.open {
+            transform: translateX(0);
+        }
+
+        /* Mobile Adjustments for Video Grid */
+        @media (max-width: 640px) {
+            .video-grid {
+                grid-template-columns: 1fr;
+                grid-auto-rows: 250px;
+            }
+        }
+        /* Desktop Adjustments for Video Grid (Max 4x4 or 3x3) */
+        @media (min-width: 641px) {
+            .grid-1 { grid-template-columns: 1fr; grid-auto-rows: minmax(400px, 1fr); }
+            .grid-2 { grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(300px, 1fr); }
+            .grid-3 { grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(200px, 1fr); }
+            .grid-4 { grid-template-columns: repeat(2, 1fr); grid-auto-rows: minmax(300px, 1fr); } /* 4 peserta */
+            .grid-5, .grid-6 { grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(200px, 1fr); }
+            .grid-7, .grid-8, .grid-9 { grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(180px, 1fr); }
+            .grid-10, .grid-11, .grid-12 { grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(150px, 1fr); }
+        }
+
+        /* Ikon untuk Kontrol Bawah */
+        .control-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Area Video akan bergeser saat Side Panel terbuka -->
+    <div id="meeting-app" class="relative">
+
+        <!-- Header (Fixed Top) -->
+        <header class="bg-gray-900/90 backdrop-blur-sm p-3 flex items-center justify-between text-white border-b border-gray-700 z-30">
+            <!-- 1. Meeting Title & Timer -->
+            <div class="flex items-center space-x-4">
+                <h1 class="text-lg font-bold truncate max-w-[200px] sm:max-w-none" id="meeting-title">
+                    Rapat Proyek Peluncuran Q4
+                </h1>
+                <div class="hidden sm:flex items-center space-x-2 text-sm text-gray-400 font-mono bg-gray-800/50 px-3 py-1 rounded-full">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="control-icon"><path d="M10 2v4"/><path d="M14 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+                    <span id="meeting-timer">00:00:00</span>
+                </div>
+            </div>
+
+            <!-- 2. Connection Indicator & Options -->
+            <div class="flex items-center space-x-3">
+                <!-- Connection Indicator (Opsional) -->
+                <div class="flex items-center space-x-1">
+                    <div id="connection-status" class="w-3 h-3 rounded-full bg-green-500 animate-pulse" title="Koneksi Stabil"></div>
+                    <span class="hidden sm:inline text-xs text-gray-400">Stabil</span>
+                </div>
+                
+                <!-- Options Menu (3 Dots) -->
+                <button 
+                    class="p-2 rounded-full hover:bg-gray-700 transition"
+                    onclick="openOptionsMenu()"
+                    title="Opsi Rapat">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="control-icon"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Area Video (Main Content) -->
+        <main id="video-grid-container" class="transition-all duration-300">
+            <div id="video-grid" class="video-grid grid-2">
+                <!-- Video Tiles akan dimasukkan oleh JS -->
+            </div>
+        </main>
+        
+        <!-- Bottom Controls (Fixed Bottom) -->
+        <footer class="bg-gray-900/90 backdrop-blur-sm p-2 sm:p-3 flex items-center justify-between border-t border-gray-700 z-30">
+            <div class="flex-1 hidden sm:block"></div> <!-- Spacer Kiri -->
+
+            <!-- Kontrol Utama (Mic, Camera, Share) -->
+            <div class="flex space-x-2 md:space-x-4">
+                
+                <!-- 1. Mic ON/OFF -->
+                <button id="mic-control-btn" onclick="toggleControl('mic')" 
+                    class="p-3 rounded-full bg-red-600 text-white hover:bg-red-700 transition shadow-lg" title="Mikrofon Mati">
+                    <svg id="mic-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="control-icon"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                </button>
+
+                <!-- 2. Camera ON/OFF -->
+                <button id="camera-control-btn" onclick="toggleControl('camera')" 
+                    class="p-3 rounded-full bg-red-600 text-white hover:bg-red-700 transition shadow-lg" title="Kamera Mati">
+                    <svg id="camera-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="control-icon"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                </button>
+                
+                <!-- 3. Share Screen -->
+                <button onclick="openShareScreenModal()" 
+                    class="p-3 rounded-full bg-gray-700 text-white hover:bg-gray-600 transition" title="Berbagi Layar">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="control-icon"><path d="M18 8l-4-4-4 4"/><path d="M14 4v16"/><path d="M8 12H4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2h-4"/></svg>
+                </button>
+
+                <!-- 4. Reactions (Reaksi) -->
+                <button onclick="showMessage('Reaksi', 'Fitur Reaksi (Emotikon) diaktifkan.')" 
+                    class="hidden sm:block p-3 rounded-full bg-gray-700 text-white hover:bg-gray-600 transition" title="Reaksi">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="control-icon"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                </button>
+            </div>
+
+            <!-- Kontrol Panel & Leave -->
+            <div class="flex space-x-2 md:space-x-4">
+                
+                <!-- 5. Chat -->
+                <button onclick="toggleSidePanel('chat')" 
+                    class="p-3 rounded-full bg-gray-700 text-white hover:bg-gray-600 transition relative" title="Obrolan">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="control-icon"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span id="chat-badge" class="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500 hidden"></span>
+                </button>
+
+                <!-- 6. Participants List -->
+                <button onclick="toggleSidePanel('participants')" 
+                    class="p-3 rounded-full bg-gray-700 text-white hover:bg-gray-600 transition relative" title="Daftar Peserta">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="control-icon"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span id="participants-count" class="absolute bottom-0 right-0 text-xs font-bold bg-blue-500 rounded-full w-4 h-4 flex items-center justify-center -mb-1 -mr-1">6</span>
+                </button>
+                
+                <!-- 7. Leave Meeting (Warna Merah) -->
+                <button onclick="handleLeaveMeeting()" 
+                    class="p-3 rounded-full bg-red-600 text-white hover:bg-red-700 transition shadow-lg ml-4" title="Tinggalkan Rapat">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="control-icon"><path d="M9.75 3.5v16.9a.8.8 0 0 0 1.348.618l.865-.928a.4.4 0 0 1 .574 0l.865.928A.8.8 0 0 0 15.25 20.4V3.5a.8.8 0 0 0-.8-.8H10.55a.8.8 0 0 0-.8.8z"/><path d="M7 10H4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h3"/><path d="M17 10h3a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-3"/></svg>
+                </button>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Side Panel (Chat / Participants) -->
+    <div id="side-panel" class="">
+        <!-- Header Panel -->
+        <div class="p-4 flex items-center justify-between border-b border-gray-700">
+            <h2 id="panel-title" class="text-xl font-bold text-white">Panel</h2>
+            <button onclick="toggleSidePanel(null)" class="p-1 rounded-full text-gray-400 hover:bg-gray-700 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="control-icon"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+        </div>
+
+        <!-- Konten Panel -->
+        <div id="panel-content" class="flex-1 overflow-y-auto p-4 text-white">
+            <!-- Konten Chat/Participants akan dimasukkan di sini -->
+            <p class="text-gray-400 text-center mt-10">Pilih "Obrolan" atau "Peserta" untuk menampilkan konten.</p>
+        </div>
+
+        <!-- Input Chat (Hanya Muncul saat Panel Chat Aktif) -->
+        <div id="chat-input-area" class="p-4 border-t border-gray-700 hidden">
+            <input type="text" placeholder="Kirim pesan ke semua orang..." class="w-full p-2 rounded-lg bg-gray-700 text-white border-none focus:ring-blue-500 focus:border-blue-500">
+        </div>
+    </div>
+
+
+    <!-- Modal Kustom untuk Pesan (Message Modal) -->
+    <div id="message-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-[100]">
+        <div id="modal-content" class="bg-gray-800 rounded-xl p-6 max-w-sm w-full shadow-2xl transform scale-95 transition-transform duration-300">
+            <h3 id="modal-title" class="text-xl font-bold text-white mb-4">Pesan</h3>
+            <p id="modal-message" class="text-gray-300 mb-6"></p>
+            <button onclick="closeModal('message-modal')" class="w-full bg-blue-600 text-white py-3 mt-4 rounded-xl hover:bg-blue-700 transition font-semibold shadow-md">
+                Mengerti
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Opsi Rapat (Options Menu Modal) -->
+    <div id="options-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-[110]">
+        <div class="bg-gray-800 rounded-xl p-6 max-w-lg w-full shadow-2xl">
+            <h3 class="text-2xl font-bold text-white mb-6 border-b border-gray-700 pb-3">Opsi Rapat</h3>
+            <div class="space-y-4">
+                
+                <!-- Opsi 1: Rekam Rapat -->
+                <button onclick="handleOption('Rekam Rapat')" class="flex items-center space-x-4 w-full p-4 rounded-lg text-white hover:bg-gray-700 transition bg-gray-700/50">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span class="text-lg font-medium">Rekam Rapat</span>
+                    <span class="text-sm text-yellow-500 ml-auto">(Host Only)</span>
+                </button>
+
+                <!-- Opsi 2: Pengaturan Audio/Video (UPDATED to open new modal) -->
+                <button onclick="openMediaSettingsModal()" class="flex items-center space-x-4 w-full p-4 rounded-lg text-white hover:bg-gray-700 transition bg-gray-700/50">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 0 2.73l-.15.1a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 1 1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span class="text-lg font-medium">Pengaturan Media</span>
+                </button>
+
+                <!-- Opsi 3: Kunci Rapat -->
+                <button onclick="handleOption('Kunci Rapat')" class="flex items-center space-x-4 w-full p-4 rounded-lg text-white hover:bg-gray-700 transition bg-gray-700/50">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <span class="text-lg font-medium">Kunci Rapat</span>
+                    <span class="text-sm text-yellow-500 ml-auto">(Host Only)</span>
+                </button>
+            </div>
+            
+            <button onclick="closeModal('options-modal')" class="w-full bg-red-600 text-white py-3 mt-6 rounded-xl hover:bg-red-700 transition font-semibold shadow-md">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Berbagi Layar (Share Screen Modal) -->
+    <div id="share-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-[110]">
+        <div class="bg-gray-800 rounded-xl p-6 max-w-xl w-full shadow-2xl">
+            <h3 class="text-2xl font-bold text-white mb-6 border-b border-gray-700 pb-3">Pilih yang Ingin Anda Bagikan</h3>
+            <div class="space-y-4">
+                
+                <!-- Opsi 1: Bagikan Seluruh Layar -->
+                <button onclick="startSharing('Layar Penuh')" class="flex items-center space-x-4 w-full p-4 rounded-lg text-white hover:bg-blue-600 transition bg-gray-700/50">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                    <span class="text-lg font-medium">Seluruh Layar Anda</span>
+                    <span class="text-sm text-gray-400 ml-auto">Paling baik untuk demonstrasi</span>
+                </button>
+
+                <!-- Opsi 2: Bagikan Jendela Aplikasi -->
+                <button onclick="startSharing('Jendela Aplikasi')" class="flex items-center space-x-4 w-full p-4 rounded-lg text-white hover:bg-blue-600 transition bg-gray-700/50">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22h6a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v10"/><path d="M10 16v6"/><path d="M14 22v-6"/><path d="M10 16h4"/></svg>
+                    <span class="text-lg font-medium">Jendela Aplikasi</span>
+                    <span class="text-sm text-gray-400 ml-auto">Membuat tampilan tetap rapi</span>
+                </button>
+
+                <!-- Opsi 3: Bagikan Tab Browser -->
+                <button onclick="startSharing('Tab Browser')" class="flex items-center space-x-4 w-full p-4 rounded-lg text-white hover:bg-blue-600 transition bg-gray-700/50">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20v4H2z"/><path d="M4 7h16v14H4z"/><path d="M12 11v6"/><path d="M9 14h6"/></svg>
+                    <span class="text-lg font-medium">Tab Browser</span>
+                    <span class="text-sm text-gray-400 ml-auto">Paling baik untuk video/animasi</span>
+                </button>
+            </div>
+            
+            <button onclick="closeModal('share-modal')" class="w-full bg-gray-700 text-white py-3 mt-6 rounded-xl hover:bg-gray-600 transition font-semibold shadow-md">
+                Batal
+            </button>
+        </div>
+    </div>
+    
+    <!-- Modal Pengaturan Media (Media Settings Modal) - BARU -->
+    <div id="media-settings-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-[120]">
+        <div class="bg-gray-800 rounded-xl p-6 w-11/12 max-w-2xl h-[90vh] md:h-[80vh] flex flex-col shadow-2xl">
+            <h3 class="text-2xl font-bold text-white mb-4 border-b border-gray-700 pb-3">Pengaturan Media</h3>
+            
+            <!-- Tab Navigation -->
+            <div class="flex border-b border-gray-700 mb-4">
+                <button id="tab-audio" onclick="switchTab('media-settings', 'audio')" class="tab-button text-white px-4 py-2 border-b-2 border-blue-500 font-semibold transition">
+                    Audio
+                </button>
+                <button id="tab-video" onclick="switchTab('media-settings', 'video')" class="tab-button text-gray-400 px-4 py-2 border-b-2 border-transparent hover:border-gray-500 font-semibold transition">
+                    Video
+                </button>
+                <button id="tab-quality" onclick="switchTab('media-settings', 'quality')" class="tab-button text-gray-400 px-4 py-2 border-b-2 border-transparent hover:border-gray-500 font-semibold transition">
+                    Kualitas & Bandwidth
+                </button>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="flex-1 overflow-y-auto text-white space-y-6 pb-4">
+                
+                <!-- 1. Perangkat Audio (Tab Content) -->
+                <div id="content-audio" class="tab-content space-y-6">
+                    <div>
+                        <h4 class="text-xl font-semibold mb-3 text-blue-400">1. Perangkat Audio</h4>
+                        <p class="text-gray-400 text-sm mb-4">Kelola input dan output suara Anda untuk memastikan Anda dapat mendengar dan didengar dengan jelas.</p>
+
+                        <!-- Mikrofon (Input) -->
+                        <div class="bg-gray-700/50 p-4 rounded-lg space-y-4">
+                            <h5 class="text-lg font-medium">Mikrofon (Input)</h5>
+                            
+                            <!-- Pilih Mikrofon -->
+                            <div>
+                                <label for="mic-select" class="block text-sm font-medium mb-1">Pilih Mikrofon:</label>
+                                <select id="mic-select" class="w-full p-2 rounded-lg bg-gray-900 text-white border border-gray-600">
+                                    <option>Mikrofon Internal (Realtek)</option>
+                                    <option>Headset USB (Logitech) - Aktif</option>
+                                    <option>Mikrofon Eksternal</option>
+                                </select>
+                            </div>
+
+                            <!-- Tingkat Input (Simulasi Slider & Meter) -->
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Tingkat Input:</label>
+                                <input type="range" min="0" max="100" value="75" class="w-full h-2 bg-gray-500 rounded-lg appearance-none cursor-pointer">
+                                <p class="text-xs text-gray-400 mt-1">*Indikator Meter Suara:* [███░░░] Tampilan visual volume suara Anda.</p>
+                            </div>
+                            
+                            <!-- Pengujian Mikrofon -->
+                            <button onclick="showMessage('Uji Mikrofon', 'Merekam dan memutar ulang suara Anda... (Simulasi Pengujian)')" class="w-full py-2 bg-purple-600 rounded-lg hover:bg-purple-700 transition font-semibold">
+                                Uji Mikrofon
+                            </button>
+                        </div>
+                        
+                        <!-- Speaker (Output) -->
+                        <div class="bg-gray-700/50 p-4 rounded-lg space-y-4 mt-4">
+                            <h5 class="text-lg font-medium">Speaker (Output)</h5>
+                            
+                            <!-- Pilih Speaker -->
+                            <div>
+                                <label for="speaker-select" class="block text-sm font-medium mb-1">Pilih Speaker:</label>
+                                <select id="speaker-select" class="w-full p-2 rounded-lg bg-gray-900 text-white border border-gray-600">
+                                    <option>Speaker Internal</option>
+                                    <option>Headphone Bluetooth - Aktif</option>
+                                    <option>Monitor Eksternal</option>
+                                </select>
+                            </div>
+
+                            <!-- Tingkat Output (Simulasi Slider) -->
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Tingkat Output:</label>
+                                <input type="range" min="0" max="100" value="50" class="w-full h-2 bg-gray-500 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                            
+                            <!-- Uji Speaker -->
+                            <button onclick="showMessage('Uji Speaker', 'Memainkan suara uji untuk konfirmasi output... (Simulasi Nada Uji)')" class="w-full py-2 bg-purple-600 rounded-lg hover:bg-purple-700 transition font-semibold">
+                                Uji Speaker
+                            </button>
+                        </div>
+
+                        <!-- Opsi Audio Lanjutan -->
+                         <div class="bg-gray-700/50 p-4 rounded-lg space-y-3 mt-4">
+                            <h5 class="text-lg font-medium">Opsi Audio Lanjutan</h5>
+                            
+                            <div class="flex items-center justify-between">
+                                <label class="text-sm">Peredam Kebisingan (Noise Suppression):</label>
+                                <select class="p-1 rounded-lg bg-gray-900 text-white border border-gray-600 text-sm">
+                                    <option>Otomatis (Direkomendasikan)</option>
+                                    <option>Standar</option>
+                                    <option>Nonaktif</option>
+                                </select>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <label for="echo-cancel" class="text-sm">Pembatalan Gema Akustik:</label>
+                                <input id="echo-cancel" type="checkbox" checked class="w-4 h-4 text-blue-600 bg-gray-700 rounded border-gray-600 focus:ring-blue-500">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Perangkat Video (Tab Content) -->
+                <div id="content-video" class="tab-content hidden space-y-6">
+                    <div>
+                        <h4 class="text-xl font-semibold mb-3 text-blue-400">2. Perangkat Video</h4>
+                        <p class="text-gray-400 text-sm mb-4">Konfigurasi kamera yang Anda gunakan dan atur pratinjau video Anda.</p>
+                        
+                        <!-- Pratinjau Video -->
+                        <div class="bg-black aspect-video rounded-lg mb-4 flex items-center justify-center border-4 border-gray-700">
+                            <span class="text-white text-lg">Pratinjau Video [Kotak Pratinjau]</span>
+                        </div>
+
+                        <!-- Pilih Kamera -->
+                        <div class="mb-4">
+                            <label for="camera-select" class="block text-sm font-medium mb-1">Pilih Kamera:</label>
+                            <select id="camera-select" class="w-full p-2 rounded-lg bg-gray-700 text-white border border-gray-600">
+                                <option>Webcam Internal (HD)</option>
+                                <option>Kamera USB Eksternal (C920)</option>
+                                <option>Kamera Virtual OBS</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Opsi Video Lanjutan -->
+                        <div class="bg-gray-700/50 p-4 rounded-lg space-y-3">
+                            <h5 class="text-lg font-medium">Opsi Tampilan</h5>
+                            
+                            <div class="flex items-center justify-between">
+                                <label class="text-sm">Aspek Rasio:</label>
+                                <select class="p-1 rounded-lg bg-gray-900 text-white border border-gray-600 text-sm">
+                                    <option>16:9 (Layar Lebar)</option>
+                                    <option>4:3 (Klasik)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <label for="mirror-video" class="text-sm">Pencerminan Video (Mirroring):</label>
+                                <input id="mirror-video" type="checkbox" checked class="w-4 h-4 text-blue-600 bg-gray-700 rounded border-gray-600 focus:ring-blue-500">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Kualitas Media dan Bandwidth (Tab Content) -->
+                <div id="content-quality" class="tab-content hidden space-y-6">
+                    <div>
+                        <h4 class="text-xl font-semibold mb-3 text-blue-400">3. Kualitas Media dan Bandwidth</h4>
+                        <p class="text-gray-400 text-sm mb-4">Sesuaikan pengaturan untuk mengelola penggunaan data dan kualitas visual Anda.</p>
+                        
+                        <!-- Prioritas Kualitas Video -->
+                        <div class="bg-gray-700/50 p-4 rounded-lg space-y-4">
+                            <h5 class="text-lg font-medium">Prioritas Kualitas Video</h5>
+                            <select class="w-full p-2 rounded-lg bg-gray-900 text-white border border-gray-600">
+                                <option>Keseimbangan (Direkomendasikan)</option>
+                                <option>Kualitas Tinggi (Penggunaan Bandwidth Tinggi)</option>
+                                <option>Bandwidth Rendah (Prioritas Stabilitas)</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Resolusi Maksimum -->
+                        <div class="bg-gray-700/50 p-4 rounded-lg space-y-4 mt-4">
+                            <h5 class="text-lg font-medium">Resolusi Maksimum Kiriman</h5>
+                            <select class="w-full p-2 rounded-lg bg-gray-900 text-white border border-gray-600">
+                                <option>1080p</option>
+                                <option>720p</option>
+                                <option>360p</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Penggunaan CPU -->
+                        <div class="bg-gray-700/50 p-4 rounded-lg space-y-3 mt-4">
+                            <h5 class="text-lg font-medium">Optimasi Performa</h5>
+                            <div class="flex items-center justify-between">
+                                <label for="cpu-usage" class="text-sm">Gunakan Akselerasi Perangkat Keras (GPU):</label>
+                                <input id="cpu-usage" type="checkbox" class="w-4 h-4 text-blue-600 bg-gray-700 rounded border-gray-600 focus:ring-blue-500">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="pt-4 border-t border-gray-700">
+                 <button onclick="closeModal('media-settings-modal')" class="w-full bg-blue-600 text-white py-3 rounded-xl hover:bg-blue-700 transition font-semibold shadow-md">
+                    Simpan dan Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // --- Data Simulasi ---
+        const participants = [
+            { id: 1, name: "Anda (Host)", status: 'active', isHost: true },
+            { id: 2, name: "Budi Santoso", status: 'active', isHost: false },
+            { id: 3, name: "Citra Dewi", status: 'active', isHost: false, isSpeaker: true },
+            { id: 4, name: "Deni Prasetyo", status: 'active', isHost: false },
+            { id: 5, name: "Eka Pramana", status: 'active', isHost: false },
+            { id: 6, name: "Fifi Anggraini", status: 'active', isHost: false },
+        ];
+        let micOn = false;
+        let cameraOn = false;
+        let activePanel = null; // 'chat' atau 'participants'
+        let timerInterval;
+        let seconds = 0;
+
+
+        // --- Fungsi Utility & UI ---
+        
+        /** Menampilkan modal kustom sebagai pengganti alert() */
+        function showMessage(title, message, isSuccess = false) {
+            const modalTitle = document.getElementById('modal-title');
+            const modalMessage = document.getElementById('modal-message');
+            const modal = document.getElementById('message-modal');
+            const modalContent = document.getElementById('modal-content');
+            
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            
+            modalTitle.classList.toggle('text-green-500', isSuccess);
+            modalTitle.classList.toggle('text-red-500', !isSuccess);
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95');
+                modalContent.classList.add('scale-100');
+            }, 10);
+        }
+
+        /** Menutup modal kustom dengan ID tertentu */
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            
+            // Logika animasi (hanya untuk message-modal, karena options/share/media settings langsung dimunculkan penuh)
+            if (modalId === 'message-modal') {
+                const modalContent = document.getElementById('modal-content');
+                modalContent.classList.remove('scale-100');
+                modalContent.classList.add('scale-95');
+
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 300);
+            } else {
+                 modal.classList.add('hidden');
+            }
+        }
+        
+        /** Mengubah format detik menjadi HH:MM:SS */
+        function formatTime(totalSeconds) {
+            const h = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+            const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+            const s = String(totalSeconds % 60).padStart(2, '0');
+            return `${h}:${m}:${s}`;
+        }
+
+        /** Memulai Timer Durasi Meeting */
+        function startTimer() {
+            const timerElement = document.getElementById('meeting-timer');
+            clearInterval(timerInterval); // Bersihkan interval yang ada
+            
+            timerInterval = setInterval(() => {
+                seconds++;
+                timerElement.textContent = formatTime(seconds);
+            }, 1000);
+        }
+
+        /** Mengubah kelas grid berdasarkan jumlah peserta */
+        function updateVideoGridClass(count) {
+            const grid = document.getElementById('video-grid');
+            let className = '';
+
+            if (count === 1) className = 'grid-1';
+            else if (count === 2) className = 'grid-2';
+            else if (count === 3) className = 'grid-3';
+            else if (count === 4) className = 'grid-4';
+            else if (count >= 5 && count <= 6) className = 'grid-5';
+            else if (count >= 7 && count <= 9) className = 'grid-7';
+            else if (count >= 10) className = 'grid-10';
+            
+            // Hapus semua kelas grid dan tambahkan yang baru
+            grid.className = 'video-grid';
+            if (className) {
+                grid.classList.add(className);
+            }
+        }
+        
+        /** Menggambar ulang ubin video */
+        function renderVideoTiles() {
+            const grid = document.getElementById('video-grid');
+            grid.innerHTML = '';
+            
+            const activeParticipants = participants.filter(p => p.status === 'active');
+            updateVideoGridClass(activeParticipants.length);
+
+            activeParticipants.forEach(p => {
+                const tile = document.createElement('div');
+                tile.className = 'video-tile';
+                if (p.isSpeaker) {
+                    tile.classList.add('speaker-highlight');
+                }
+                
+                const initial = p.name.charAt(0).toUpperCase();
+                
+                // Simulasikan video OFF dengan inisial
+                tile.innerHTML = `
+                    <div class="text-3xl font-bold text-white">${initial}</div>
+                    <div class="video-overlay flex items-center space-x-2">
+                        <span>${p.name.split(' ')[0]}</span>
+                        <!-- Simbol Mute (Simulasi) -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-400"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v1a3 3 0 0 0 5.12 2.12L15 12.5V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-1.37 3.87M5 12a7 7 0 0 0 7 7c.23 0 .45-.01.67-.02"/><path d="M12 18v4"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+                    </div>
+                `;
+                grid.appendChild(tile);
+            });
+        }
+        
+        /** Menggambar ulang daftar peserta */
+        function renderParticipantsList() {
+            const panelContent = document.getElementById('panel-content');
+            panelContent.innerHTML = `
+                <h3 class="text-lg font-semibold mb-4 border-b border-gray-700 pb-2">Peserta (${participants.length})</h3>
+                <ul class="space-y-3">
+                    ${participants.map(p => `
+                        <li class="flex items-center justify-between p-2 rounded-lg ${p.isSpeaker ? 'bg-amber-800/50' : 'hover:bg-gray-700'} transition">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-sm font-bold">${p.name.charAt(0).toUpperCase()}</div>
+                                <span class="${p.isHost ? 'font-bold text-blue-300' : 'text-white'}">${p.name} ${p.isHost ? '(Host)' : ''}</span>
+                            </div>
+                            <div class="flex space-x-2 text-gray-400">
+                                <!-- Mic Status (Simulasi Mute) -->
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-500"><path d="M12 1a3 3 0 0 0-3 3v6a3 3 0 0 0 5.12 2.12L15 12.5V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-1.37 3.87M5 12a7 7 0 0 0 7 7c.23 0 .45-.01.67-.02"/><path d="M12 18v4"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+                                <!-- Camera Status (Simulasi Mati) -->
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-500"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+                            </div>
+                        </li>
+                    `).join('')}
+                </ul>
+            `;
+            document.getElementById('participants-count').textContent = participants.length;
+            document.getElementById('chat-input-area').classList.add('hidden');
+        }
+        
+        /** Menggambar ulang panel chat (Simulasi) */
+        function renderChatPanel() {
+            const panelContent = document.getElementById('panel-content');
+            panelContent.innerHTML = `
+                <h3 class="text-lg font-semibold mb-4 border-b border-gray-700 pb-2">Obrolan Rapat</h3>
+                <div class="space-y-4">
+                    <!-- Pesan Contoh 1 -->
+                    <div class="flex justify-start">
+                        <div>
+                            <p class="text-xs text-gray-400">Budi Santoso (10:05)</p>
+                            <p class="bg-gray-700 p-2 rounded-lg text-sm">Selamat pagi, semua! Saya sudah siap.</p>
+                        </div>
+                    </div>
+                    <!-- Pesan Contoh 2 (Oleh Anda) -->
+                    <div class="flex justify-end">
+                        <div>
+                            <p class="text-xs text-blue-300 text-right">Anda (10:06)</p>
+                            <p class="bg-blue-600 p-2 rounded-lg text-sm">Pagi, Budi! Terima kasih sudah bergabung.</p>
+                        </div>
+                    </div>
+                    <!-- Pesan Contoh 3 -->
+                     <div class="flex justify-start">
+                        <div>
+                            <p class="text-xs text-gray-400">Citra Dewi (10:10)</p>
+                            <p class="bg-gray-700 p-2 rounded-lg text-sm">Setuju dengan usulan Host. Kita bisa mulai dari sini.</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('chat-badge').classList.add('hidden');
+            document.getElementById('chat-input-area').classList.remove('hidden');
+            // Gulir ke bawah (simulasi)
+            panelContent.scrollTop = panelContent.scrollHeight;
+        }
+
+        // --- Logika Kontrol Utama ---
+
+        function toggleControl(type) {
+            const btn = document.getElementById(`${type}-control-btn`);
+            const icon = document.getElementById(`${type}-icon`);
+            
+            if (type === 'mic') {
+                micOn = !micOn;
+                btn.classList.toggle('bg-gray-700', micOn);
+                btn.classList.toggle('bg-red-600', !micOn);
+                btn.classList.toggle('hover:bg-gray-600', micOn);
+                btn.classList.toggle('hover:bg-red-700', !micOn);
+                btn.title = micOn ? "Mikrofon Aktif" : "Mikrofon Mati";
+
+                // Ganti ikon Mic
+                icon.innerHTML = micOn 
+                    ? `<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>`
+                    : `<path d="M12 1a3 3 0 0 0-3 3v6a3 3 0 0 0 5.12 2.12L15 12.5V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-1.37 3.87M5 12a7 7 0 0 0 7 7c.23 0 .45-.01.67-.02"/><path d="M12 18v4"/><line x1="2" y1="2" x2="22" y2="22"/>`;
+
+            } else if (type === 'camera') {
+                cameraOn = !cameraOn;
+                btn.classList.toggle('bg-gray-700', cameraOn);
+                btn.classList.toggle('bg-red-600', !cameraOn);
+                btn.classList.toggle('hover:bg-gray-600', cameraOn);
+                btn.classList.toggle('hover:bg-red-700', !cameraOn);
+                btn.title = cameraOn ? "Kamera Aktif" : "Kamera Mati";
+                
+                // Ganti ikon Kamera
+                icon.innerHTML = cameraOn
+                    ? `<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>`
+                    : `<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/><line x1="2" y1="2" x2="22" y2="22"/>`;
+            }
+        }
+        
+        function toggleSidePanel(panelType) {
+            const sidePanel = document.getElementById('side-panel');
+            const panelTitle = document.getElementById('panel-title');
+            const videoGridContainer = document.getElementById('video-grid-container');
+            
+            // Logika tutup panel jika diklik dua kali atau null
+            if (activePanel === panelType || panelType === null) {
+                sidePanel.classList.remove('open');
+                activePanel = null;
+                // Geser area video kembali
+                videoGridContainer.style.marginRight = '0px'; 
+                return;
+            }
+
+            // Logika buka panel
+            activePanel = panelType;
+            sidePanel.classList.add('open');
+            // Geser area video ke kiri (320px = lebar panel)
+            videoGridContainer.style.marginRight = '320px';
+
+            if (panelType === 'chat') {
+                panelTitle.textContent = 'Obrolan Rapat';
+                renderChatPanel();
+            } else if (panelType === 'participants') {
+                panelTitle.textContent = 'Peserta Rapat';
+                renderParticipantsList();
+            }
+        }
+        
+        function handleLeaveMeeting() {
+            clearInterval(timerInterval);
+            showMessage(
+                "Rapat Selesai", 
+                "Anda telah meninggalkan Ruang Rapat. Terima kasih telah bergabung.", 
+                true
+            );
+        }
+
+        // --- Logika Menu Opsi ---
+
+        function openOptionsMenu() {
+            document.getElementById('options-modal').classList.remove('hidden');
+        }
+
+        function handleOption(optionName) {
+            closeModal('options-modal');
+            // Hanya tampilkan pesan untuk opsi selain Pengaturan Media
+            if (optionName !== 'Pengaturan Media') {
+                showMessage("Opsi Dipilih", `Anda memilih: "${optionName}". (Simulasi Fungsi)`, true);
+            }
+        }
+
+        /** Membuka Modal Pengaturan Media (BARU) */
+        function openMediaSettingsModal() {
+            closeModal('options-modal');
+            document.getElementById('media-settings-modal').classList.remove('hidden');
+            // Pastikan tab default (Audio) yang aktif saat modal dibuka
+            switchTab('media-settings', 'audio');
+        }
+
+        /** Mengubah Tab di Modal Pengaturan Media (BARU) */
+        function switchTab(modalPrefix, tabName) {
+            const tabs = ['audio', 'video', 'quality'];
+            
+            tabs.forEach(tab => {
+                const button = document.getElementById(`tab-${tab}`);
+                const content = document.getElementById(`content-${tab}`);
+                
+                if (tab === tabName) {
+                    // Aktifkan tab
+                    button.classList.remove('text-gray-400', 'border-transparent', 'hover:border-gray-500');
+                    button.classList.add('text-white', 'border-blue-500');
+                    content.classList.remove('hidden');
+                } else {
+                    // Nonaktifkan tab
+                    button.classList.remove('text-white', 'border-blue-500');
+                    button.classList.add('text-gray-400', 'border-transparent', 'hover:border-gray-500');
+                    content.classList.add('hidden');
+                }
+            });
+        }
+
+        // --- Logika Share Screen ---
+
+        function openShareScreenModal() {
+            document.getElementById('share-modal').classList.remove('hidden');
+        }
+        
+        function startSharing(shareType) {
+            closeModal('share-modal');
+            // Di sini Anda bisa menambahkan logika untuk memulai berbagi layar
+            showMessage("Berbagi Layar", `Berbagi "${shareType}" sedang dimulai.`, true);
+        }
+
+
+        // --- Inisialisasi ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Render Video Tiles
+            renderVideoTiles();
+            
+            // 2. Inisialisasi Kontrol (Default OFF)
+            // Lakukan toggle sekali untuk memastikan ikon dan state awal sudah benar (saat ini defaultnya OFF)
+            toggleControl('mic'); 
+            toggleControl('camera');
+
+            // 3. Mulai Timer
+            startTimer();
+
+            // 4. Update peserta
+            document.getElementById('participants-count').textContent = participants.length;
+            
+            // 5. Simulasikan pesan chat baru
+            setTimeout(() => {
+                if (activePanel !== 'chat') {
+                    document.getElementById('chat-badge').classList.remove('hidden');
+                }
+            }, 5000);
+        });
+
+        // Setel ke Dark Mode default
+        document.documentElement.classList.add('dark');
+    </script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil & Pengaturan Pengguna</title>
+    <!-- Memuat Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d0d0d; /* Background lebih gelap */
+            color: #e5e5e5; /* Text lebih terang */
+        }
+        .action-button {
+            transition: transform 0.1s, background-color 0.1s;
+        }
+        .action-button:active {
+            transform: scale(0.97);
+        }
+        .setting-card {
+            background-color: #1a1a1a; /* Kartu lebih halus */
+            border: 1px solid #27272a; /* Border tipis */
+            /* Menghapus box-shadow yang terlalu berat */
+        }
+        .section-title {
+            color: #93c5fd; /* Light Blue/Indigo untuk judul */
+            border-bottom: 1px solid #27272a;
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        /* Style untuk simulasi input/select yang minimalis */
+        .input-style {
+            background-color: #27272a; 
+            border: 1px solid #3f3f46; 
+            color: #ffffff;
+            padding: 0.6rem 0.75rem; /* Padding sedikit dikurangi */
+            border-radius: 0.5rem;
+            transition: border-color 0.2s;
+            font-size: 0.9rem; /* Font size sedikit lebih kecil */
+        }
+        .input-style:focus {
+            border-color: #6366f1; /* Indigo-500 */
+            outline: none;
+            background-color: #2c2c2c;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Header Minimalis -->
+    <header class="p-5 bg-black border-b border-gray-800 sticky top-0 z-20">
+        <h1 class="text-2xl font-semibold text-white flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.526.495 1.42.067 1.42-.067z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            Pengaturan Akun & Aplikasi
+        </h1>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="max-w-3xl mx-auto p-4 sm:p-6 space-y-6 pb-20">
+
+        <!-- Bagian 1: Informasi Profil -->
+        <section class="setting-card p-6 rounded-xl space-y-4">
+            <h2 class="text-xl font-medium section-title">Informasi Dasar & Edit Profil</h2>
+            
+            <div class="flex flex-col items-center sm:flex-row sm:items-center space-y-4 sm:space-y-0 sm:space-x-6">
+                <!-- Foto Profil -->
+                <div class="relative flex-shrink-0">
+                    <img id="fotoProfil" src="https://placehold.co/100x100/3b82f6/ffffff?text=AB" alt="Foto Profil Pengguna" class="w-20 h-20 rounded-full object-cover border-2 border-indigo-500">
+                    <button class="action-button absolute bottom-0 right-0 p-1 bg-indigo-600 hover:bg-indigo-500 rounded-full text-white text-xs shadow-md" aria-label="Ubah Foto Profil" onclick="ubahFotoProfil()">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.865-1.297A2 2 0 0111.97 3h2.062a2 2 0 011.664.89l.865 1.297A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Data Profil & Tombol Edit -->
+                <div class="flex-1 w-full space-y-3">
+                    <div>
+                        <label for="namaPengguna" class="block text-xs font-medium text-gray-400">Nama Lengkap</label>
+                        <input type="text" id="namaPengguna" value="Ahmad Budiman" class="input-style w-full mt-1" readonly>
+                    </div>
+                    <div>
+                        <label for="emailPengguna" class="block text-xs font-medium text-gray-400">Email / Nomor HP</label>
+                        <input type="email" id="emailPengguna" value="ahmad.budiman@konexa.id" class="input-style w-full mt-1" readonly>
+                    </div>
+                    <button class="action-button bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2 px-4 rounded-lg text-sm w-full sm:w-auto" onclick="editProfil()">
+                        <span id="teksTombolEdit">Ubah Profil</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bagian 2 & 3: Pengaturan Media (Audio & Video dipisah) -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Pengaturan Audio -->
+            <div class="setting-card p-6 rounded-xl space-y-4">
+                <h2 class="text-xl font-medium section-title !mb-0">Audio (Input Mikrofon)</h2>
+                
+                <label for="inputMic" class="block text-sm font-medium text-gray-400 pt-4">Pilih Sumber Mikrofon</label>
+                <select id="inputMic" class="input-style w-full appearance-none">
+                    <option>Mikrofon Default (Sistem)</option>
+                    <option>Mikrofon Headset (Logitech G433)</option>
+                    <option>Mikrofon Internal Laptop</option>
+                </select>
+
+                <!-- Meter Level Mikrofon Simulasi -->
+                <div class="pt-2 text-sm text-gray-400">
+                    <span class="block mb-1">Level Input:</span>
+                    <div class="flex items-center">
+                        <span class="mr-3 text-xs">PELAN</span>
+                        <div class="flex-1 h-2 bg-gray-700 rounded-full overflow-hidden">
+                            <div id="meterLevelMic" class="h-full bg-green-500 transition-all duration-300 ease-linear" style="width: 45%;"></div>
+                        </div>
+                        <span class="ml-3 text-xs">KERAS</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pengaturan Video -->
+            <div class="setting-card p-6 rounded-xl space-y-4">
+                <h2 class="text-xl font-medium section-title !mb-0">Video (Kamera)</h2>
+                
+                <label for="inputCamera" class="block text-sm font-medium text-gray-400 pt-4">Pilih Sumber Kamera</label>
+                <select id="inputCamera" class="input-style w-full appearance-none">
+                    <option>Kamera Default (Sistem)</option>
+                    <option>Webcam External HD Pro</option>
+                    <option>Kamera Internal Laptop</option>
+                </select>
+
+                <!-- Pratinjau Video Simulasi -->
+                <div class="mt-4 bg-gray-700 rounded-lg overflow-hidden aspect-video relative border border-gray-600">
+                    <div class="absolute inset-0 flex items-center justify-center text-gray-400 text-sm bg-black/50">
+                        <span id="statusKamera">Pratinjau Kamera Aktif</span>
+                    </div>
+                    <!-- Placeholder visual minimalis -->
+                    <svg class="w-full h-full text-gray-500" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M1.5 6a2.25 2.25 0 012.25-2.25h16.5A2.25 2.25 0 0122.5 6v12a2.25 2.25 0 01-2.25 2.25H3.75A2.25 2.25 0 011.5 18V6zM3 16.06V18c0 .414.336.75.75.75h16.5a.75.75 0 00.75-.75v-1.94l-2.433-1.217a1.125 1.125 0 00-1.042.067L9.75 16.06V6a.75.75 0 00-.75-.75H3.75A.75.75 0 003 6v10.06zM15.75 9a.75.75 0 100-1.5.75.75 0 000 1.5z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bagian 4: Pengaturan Aplikasi -->
+        <section class="setting-card p-6 rounded-xl space-y-4">
+            <h2 class="text-xl font-medium section-title">Pengaturan Aplikasi</h2>
+
+            <!-- Tema Aplikasi -->
+            <div class="flex justify-between items-center py-2 border-b border-gray-700/50">
+                <label for="temaAplikasi" class="font-medium text-white text-sm">Tema Aplikasi</label>
+                <select id="temaAplikasi" class="input-style px-3 py-1 text-xs appearance-none">
+                    <option>Gelap (Default)</option>
+                    <option>Terang</option>
+                    <option>Sistem</option>
+                </select>
+            </div>
+
+            <!-- Bahasa Aplikasi -->
+            <div class="flex justify-between items-center py-2">
+                <label for="bahasaAplikasi" class="font-medium text-white text-sm">Bahasa</label>
+                <select id="bahasaAplikasi" class="input-style px-3 py-1 text-xs appearance-none">
+                    <option>Indonesia (ID)</option>
+                    <option>English (EN)</option>
+                    <option>Japanese (JP)</option>
+                </select>
+            </div>
+        </section>
+        
+        <!-- Bagian 5: Logout -->
+        <section class="pt-4">
+            <button class="action-button bg-red-700 hover:bg-red-600 text-white font-semibold py-3 px-6 rounded-xl text-md w-full shadow-lg transition-all duration-200" onclick="keluarAkun()">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 inline-block" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                Keluar Akun
+            </button>
+        </section>
+
+    </main>
+    
+    <!-- Navigasi Bawah Dihapus untuk tampilan minimalis -->
+
+    <script>
+        // State untuk mode edit profil
+        let isEditing = false;
+        
+        // Elemen Input Profil
+        const namaInput = document.getElementById('namaPengguna');
+        const emailInput = document.getElementById('emailPengguna');
+        const tombolEdit = document.getElementById('teksTombolEdit');
+
+        /**
+         * Fungsi untuk beralih antara mode lihat dan mode edit profil.
+         */
+        function editProfil() {
+            isEditing = !isEditing;
+
+            if (isEditing) {
+                // Masuk ke Mode Edit
+                namaInput.removeAttribute('readonly');
+                emailInput.removeAttribute('readonly');
+                // Menggunakan kelas ringkas dan modern untuk fokus
+                namaInput.classList.add('border-indigo-500', 'ring-2', 'ring-indigo-500');
+                emailInput.classList.add('border-indigo-500', 'ring-2', 'ring-indigo-500');
+                tombolEdit.textContent = 'Simpan Perubahan';
+                // Fokuskan ke input nama
+                namaInput.focus();
+                
+                console.log("Mode Edit Profil Aktif.");
+            } else {
+                // Keluar dari Mode Edit dan Simpan (simulasi)
+                namaInput.setAttribute('readonly', true);
+                emailInput.setAttribute('readonly', true);
+                // Menghapus kelas fokus
+                namaInput.classList.remove('border-indigo-500', 'ring-2', 'ring-indigo-500');
+                emailInput.classList.remove('border-indigo-500', 'ring-2', 'ring-indigo-500');
+                tombolEdit.textContent = 'Ubah Profil';
+                
+                // TODO: Kirim data baru ke server (simulasi)
+                console.log(`Menyimpan perubahan: Nama baru: ${namaInput.value}, Email baru: ${emailInput.value}`);
+                // Memberikan feedback ke pengguna (simulasi)
+                alert('Informasi profil berhasil diperbarui!');
+            }
+        }
+
+        /**
+         * Fungsi simulasi perubahan foto profil.
+         */
+        function ubahFotoProfil() {
+            // Simulasi dialog upload file
+            alert('TODO: Tampilkan antarmuka untuk mengunggah foto baru.');
+            // Mengubah placeholder foto profil
+            const newColor = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+            document.getElementById('fotoProfil').src = `https://placehold.co/100x100/${newColor.substring(1)}/ffffff?text=OK`; // Mengubah teks placeholder
+        }
+
+        /**
+         * Fungsi simulasi keluar akun (logout).
+         */
+        function keluarAkun() {
+            const konfirmasi = confirm('Anda yakin ingin keluar dari akun?');
+            if (konfirmasi) {
+                alert('Anda telah berhasil keluar akun. Sampai jumpa lagi!');
+            }
+        }
+        
+        /**
+         * Fungsi simulasi pembaruan level mikrofon secara berkala.
+         */
+        function updateMeterMic() {
+            const meter = document.getElementById('meterLevelMic');
+            
+            // Simulasikan level mic yang berubah-ubah antara 20% dan 80%
+            const level = Math.floor(Math.random() * 60) + 20;
+            meter.style.width = `${level}%`;
+            
+            // Ubah warna berdasarkan level
+            if (level > 75) {
+                 meter.classList.remove('bg-green-500', 'bg-yellow-500');
+                 meter.classList.add('bg-red-500'); // Terlalu keras
+            } else if (level > 40) {
+                 meter.classList.remove('bg-red-500', 'bg-yellow-500');
+                 meter.classList.add('bg-green-500'); // Optimal
+            } else {
+                 meter.classList.remove('bg-red-500', 'bg-green-500');
+                 meter.classList.add('bg-yellow-500'); // Terlalu pelan
+            }
+        }
+
+        // Mulai simulasi meter level mikrofon
+        setInterval(updateMeterMic, 500); 
+
+        // Fungsi pengganti alert() dan confirm()
+        function alert(message) {
+             console.log(`[Pesan Aplikasi]: ${message}`);
+             // Dalam aplikasi nyata, ini akan menampilkan modal kustom
+        }
+
+        function confirm(message) {
+            console.log(`[Konfirmasi Aplikasi]: ${message} (Mengasumsikan YA untuk simulasi)`);
+            // Mengasumsikan YA (true) untuk simulasi
+            return true; 
+        }
+
+    </script>
+</body>
+</html>

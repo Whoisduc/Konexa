@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Buat Rapat Baru</title>
+    <!-- Muat Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        :root {
+            --color-primary: #3b82f6; /* blue-500 */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa; /* Light background for contrast */
+        }
+        .main-container {
+            min-height: 100vh;
+            padding-top: 5rem; /* Ruang untuk header tetap */
+            padding-bottom: 7rem; /* Ruang untuk tombol Buat Rapat tetap */
+        }
+        .icon-small {
+            width: 1.25rem; /* w-5 */
+            height: 1.25rem; /* h-5 */
+        }
+        /* Custom styling for date/time input to look consistent */
+        input[type="date"], input[type="time"], select {
+            border: 1px solid #d1d5db; /* gray-300 */
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem; /* rounded-lg */
+            transition: all 0.2s;
+            background-color: white;
+        }
+        input[type="date"]:focus, input[type="time"]:focus, select:focus {
+            border-color: #3b82f6; /* blue-500 */
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+        }
+        
+        /* Dark Mode adjustments for inputs */
+        .dark input[type="date"], .dark input[type="time"], .dark select {
+            background-color: #1f2937; /* gray-800 */
+            border-color: #4b5563; /* gray-600 */
+            color: #f3f4f6; /* gray-100 */
+        }
+        .dark input[type="date"]:focus, .dark input[type="time"]:focus, .dark select:focus {
+            border-color: #60a5fa; /* blue-400 */
+        }
+
+        .toggle-label {
+            cursor: pointer;
+        }
+
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+</head>
+<body class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+
+    <!-- Header Mobile Tetap (Fixed Top Bar) -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-800 shadow-lg border-b border-gray-100 dark:border-gray-700">
+        <div class="px-6 py-4 flex items-center justify-between">
+            <h1 class="text-xl font-bold text-gray-900 dark:text-white">Jadwalkan Rapat</h1>
+            <button class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition" onclick="showMessage('Kembali ke Halaman Utama (Placeholder)')">
+                 <!-- Icon 'X' atau Close -->
+                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-small"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <div id="app" class="w-full main-container px-4 sm:px-6 max-w-lg mx-auto">
+        <form id="schedule-form" class="space-y-6 mt-4">
+
+            <!-- Bagian 1: Judul Rapat -->
+            <div class="space-y-2">
+                <label for="judul-rapat" class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Judul Rapat <span class="text-red-500">*</span>
+                </label>
+                <input
+                    type="text"
+                    id="judul-rapat"
+                    name="judul-rapat"
+                    placeholder="Contoh: Rapat Proyek Q4"
+                    required
+                    class="w-full p-3 border border-gray-300 dark:border-gray-700 rounded-xl shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:text-white"
+                >
+            </div>
+
+            <!-- Bagian 2: Tanggal dan Waktu Mulai -->
+            <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-2">
+                    <label for="tanggal-mulai" class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                        Tanggal <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                        type="date"
+                        id="tanggal-mulai"
+                        name="tanggal-mulai"
+                        required
+                        class="w-full p-3 border border-gray-300 dark:border-gray-700 rounded-xl shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:text-white"
+                        value="" <!-- Akan diisi oleh JS -->
+                    >
+                </div>
+                <div class="space-y-2">
+                    <label for="waktu-mulai" class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                        Waktu Mulai <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                        type="time"
+                        id="waktu-mulai"
+                        name="waktu-mulai"
+                        required
+                        class="w-full p-3 border border-gray-300 dark:border-gray-700 rounded-xl shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:text-white"
+                        value="09:00"
+                    >
+                </div>
+            </div>
+
+            <!-- Bagian 3: Durasi -->
+            <div class="space-y-2">
+                <label for="durasi" class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Durasi Rapat
+                </label>
+                <select
+                    id="durasi"
+                    name="durasi"
+                    class="w-full p-3 border border-gray-300 dark:border-gray-700 rounded-xl shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:text-white"
+                >
+                    <option value="30">30 Menit</option>
+                    <option value="60" selected>1 Jam</option>
+                    <option value="90">1 Jam 30 Menit</option>
+                    <option value="120">2 Jam</option>
+                    <option value="180">3 Jam</option>
+                </select>
+            </div>
+            
+            <!-- Bagian 4: Toggle "Host only can start meeting" -->
+            <div class="flex items-center justify-between bg-white dark:bg-gray-800 p-4 rounded-xl shadow-md border border-gray-100 dark:border-gray-700">
+                <label for="host-only-toggle" class="text-base font-medium text-gray-800 dark:text-gray-200 toggle-label">
+                    Hanya Host yang Dapat Memulai Rapat
+                </label>
+                <input
+                    type="checkbox"
+                    id="host-only-toggle"
+                    class="hidden"
+                >
+                <div class="relative inline-block w-12 h-7 rounded-full transition-colors duration-200 ease-in-out bg-gray-300 dark:bg-gray-600 toggle-switch">
+                    <span class="inline-block w-5 h-5 bg-white rounded-full absolute top-1 left-1 transition-transform duration-200 ease-in-out shadow"></span>
+                </div>
+            </div>
+
+            <!-- Spacer untuk tombol tetap di bawah -->
+            <div class="h-10"></div>
+        </form>
+    </div>
+
+    <!-- Tombol Buat Rapat (Fixed Bottom) -->
+    <div class="p-4 fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-800 shadow-2xl border-t border-gray-100 dark:border-gray-700 z-30 max-w-lg mx-auto">
+        <button
+            id="create-meeting-button"
+            class="w-full flex items-center justify-center space-x-2 px-4 py-3 rounded-xl font-semibold text-lg transition-all shadow-md bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50 hover:shadow-lg"
+            onclick="handleCreateMeeting()"
+        >
+            <!-- Menggunakan SVG sederhana untuk icon Plus -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-small"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <span>Buat Rapat Sekarang</span>
+        </button>
+    </div>
+
+    <!-- Modal Kustom untuk Hasil Rapat & Pesan -->
+    <div id="message-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[100]">
+        <div id="modal-content" class="bg-white dark:bg-gray-800 rounded-xl p-6 max-w-sm w-full shadow-2xl transform scale-95 transition-transform duration-300">
+            <h3 id="modal-title" class="text-xl font-bold text-gray-900 dark:text-white mb-4">Pesan</h3>
+            <p id="modal-message" class="text-gray-700 dark:text-gray-300 mb-6"></p>
+            
+            <!-- Area Khusus untuk Hasil Meeting ID -->
+            <div id="meeting-details-area" class="hidden space-y-4">
+                <div class="p-3 bg-gray-100 dark:bg-gray-700 rounded-lg">
+                    <span class="text-sm font-medium text-gray-500 dark:text-gray-400 block mb-1">ID Rapat</span>
+                    <p id="meeting-id-display" class="text-2xl font-extrabold text-blue-600 dark:text-blue-400"></p>
+                </div>
+                <div class="p-3 bg-gray-100 dark:bg-gray-700 rounded-lg break-words">
+                    <span class="text-sm font-medium text-gray-500 dark:text-gray-400 block mb-1">Tautan Bergabung</span>
+                    <a id="meeting-link-display" class="text-sm text-blue-600 dark:text-blue-400 hover:underline" href="#" target="_blank"></a>
+                </div>
+                <button 
+                    onclick="copyMeetingLink()" 
+                    class="w-full flex items-center justify-center space-x-2 bg-green-500 text-white py-3 rounded-xl hover:bg-green-600 transition font-semibold shadow-md"
+                >
+                    <!-- Icon Copy -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <span>Salin Tautan</span>
+                </button>
+            </div>
+            
+            <button onclick="closeModal()" class="w-full bg-blue-600 text-white py-3 mt-4 rounded-xl hover:bg-blue-700 transition font-semibold shadow-md">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- Fungsi Utility & Data ---
+        
+        /** Menampilkan modal kustom sebagai pengganti alert() */
+        function showMessage(title, message, isSuccess = false, meetingId = null) {
+            const modalTitle = document.getElementById('modal-title');
+            const modalMessage = document.getElementById('modal-message');
+            const modalDetailsArea = document.getElementById('meeting-details-area');
+            const modal = document.getElementById('message-modal');
+            const modalContent = document.getElementById('modal-content');
+            
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            
+            // Atur warna header modal untuk sukses/error
+            if (isSuccess) {
+                modalTitle.classList.add('text-green-600', 'dark:text-green-400');
+            } else {
+                 modalTitle.classList.remove('text-green-600', 'dark:text-green-400');
+            }
+
+            // Tampilkan detail rapat jika berhasil dibuat
+            if (meetingId) {
+                const link = `https://app.com/join/${meetingId}`; // Contoh tautan
+                document.getElementById('meeting-id-display').textContent = meetingId;
+                document.getElementById('meeting-link-display').textContent = link;
+                document.getElementById('meeting-link-display').href = link;
+                modalMessage.classList.add('hidden'); // Sembunyikan pesan reguler jika ada detail rapat
+                modalDetailsArea.classList.remove('hidden');
+            } else {
+                modalMessage.classList.remove('hidden');
+                modalDetailsArea.classList.add('hidden');
+            }
+            
+            modal.classList.remove('hidden');
+            // Animasikan konten modal untuk pop-up effect
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95');
+                modalContent.classList.add('scale-100');
+            }, 10);
+        }
+
+        /** Menutup modal kustom */
+        function closeModal() {
+            const modal = document.getElementById('message-modal');
+            const modalContent = document.getElementById('modal-content');
+
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        /** Mempersiapkan nilai tanggal default hari ini */
+        function setDefaultDate() {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0'); // Bulan dimulai dari 0
+            const dd = String(today.getDate()).padStart(2, '0');
+            const formattedDate = `${yyyy}-${mm}-${dd}`;
+            
+            document.getElementById('tanggal-mulai').value = formattedDate;
+        }
+        
+        /** Menghasilkan ID rapat acak (contoh) */
+        function generateMeetingId() {
+            // Contoh format 3-3-3: ABC-123-XYZ
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const nums = '0123456789';
+            
+            const part1 = Array.from({ length: 3 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+            const part2 = Array.from({ length: 3 }, () => nums[Math.floor(Math.random() * nums.length)]).join('');
+            const part3 = Array.from({ length: 3 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+            
+            return `${part1}-${part2}-${part3}`;
+        }
+        
+        /** Menyalin tautan rapat ke clipboard */
+        function copyMeetingLink() {
+            const linkDisplay = document.getElementById('meeting-link-display');
+            const link = linkDisplay.textContent;
+            
+            // Menggunakan execCommand('copy') sebagai fallback yang lebih andal di lingkungan iFrame
+            const textarea = document.createElement('textarea');
+            textarea.value = link;
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            try {
+                document.execCommand('copy');
+                showMessage('Berhasil Disalin!', 'Tautan rapat telah disalin ke clipboard Anda.', true);
+            } catch (err) {
+                console.error('Gagal menyalin:', err);
+                showMessage('Gagal Menyalin', 'Tautan rapat tidak dapat disalin secara otomatis. Silakan salin manual.', false);
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+        
+        // --- Handler Aksi Utama ---
+
+        function handleCreateMeeting() {
+            const form = document.getElementById('schedule-form');
+            
+            // Validasi input wajib
+            if (!form.checkValidity()) {
+                // Memicu validasi browser default
+                form.reportValidity();
+                return;
+            }
+            
+            // Ambil nilai dari form
+            const judul = document.getElementById('judul-rapat').value.trim();
+            const tanggal = document.getElementById('tanggal-mulai').value;
+            const waktu = document.getElementById('waktu-mulai').value;
+            const durasi = document.getElementById('durasi').value;
+            const hostOnly = document.getElementById('host-only-toggle').checked;
+            
+            if (judul === "") {
+                showMessage("Kesalahan", "Judul rapat tidak boleh kosong.");
+                return;
+            }
+
+            // Simulasikan proses pembuatan rapat
+            console.log("Mencoba membuat rapat...");
+            const meetingId = generateMeetingId();
+
+            const meetingData = {
+                judul: judul,
+                tanggal: tanggal,
+                waktu: waktu,
+                durasiMenit: durasi,
+                hostOnlyStart: hostOnly,
+                meetingId: meetingId,
+            };
+
+            // Tampilkan hasil sukses
+            showMessage(
+                "Rapat Berhasil Dijadwalkan!", 
+                `Rapat ${judul} berhasil dijadwalkan pada ${tanggal} pukul ${waktu} selama ${durasi} menit.`, 
+                true, 
+                meetingId
+            );
+
+            console.log("Detail Rapat:", meetingData);
+        }
+
+        // --- Inisialisasi & Toggle Logic ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setDefaultDate(); // Set tanggal hari ini secara default
+            
+            const toggleCheckbox = document.getElementById('host-only-toggle');
+            const toggleSwitch = document.querySelector('.toggle-switch');
+            
+            // Logika untuk Custom Toggle Switch
+            toggleSwitch.addEventListener('click', () => {
+                toggleCheckbox.checked = !toggleCheckbox.checked;
+                updateToggleUI();
+            });
+
+            // Update UI berdasarkan state checkbox
+            function updateToggleUI() {
+                const checked = toggleCheckbox.checked;
+                const switchSpan = toggleSwitch.querySelector('span');
+
+                if (checked) {
+                    toggleSwitch.classList.remove('bg-gray-300', 'dark:bg-gray-600');
+                    toggleSwitch.classList.add('bg-blue-600', 'dark:bg-blue-500');
+                    switchSpan.classList.remove('translate-x-1');
+                    switchSpan.classList.add('translate-x-6');
+                } else {
+                    toggleSwitch.classList.remove('bg-blue-600', 'dark:bg-blue-500');
+                    toggleSwitch.classList.add('bg-gray-300', 'dark:bg-gray-600');
+                    switchSpan.classList.remove('translate-x-6');
+                    switchSpan.classList.add('translate-x-1');
+                }
+            }
+            
+            // Inisialisasi UI awal
+            updateToggleUI(); 
+
+            // Dark mode preference check
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+            }
+        });
+    </script>
+</body>
+</html>

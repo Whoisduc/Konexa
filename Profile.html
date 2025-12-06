@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengaturan Aplikasi Video Conference Profesional</title>
+    <!-- Memuat Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        /* Tema Gelap Kental (Video Conference Style) */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000; /* Hitam pekat */
+            color: #E0E0E0;
+        }
+        
+        /* Panel Pengaturan (Mirip Control Panel) */
+        .control-panel {
+            background-color: #0A0A0A; 
+            border: 1px solid #1A1A1A;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.4);
+        }
+        
+        /* Header Bagian */
+        .section-header {
+            color: #6B7280; /* Abu-abu sedang untuk label */
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+            padding-top: 1rem;
+        }
+        
+        /* Item Daftar (Kontrol) */
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #1A1A1A;
+            cursor: pointer;
+            transition: background-color 0.1s;
+        }
+        .list-item:hover {
+            background-color: #080808;
+        }
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Ikon Navigasi (Panah) */
+        .nav-icon {
+            color: #4D4D4D;
+            transition: color 0.1s;
+        }
+        .list-item:hover .nav-icon {
+             color: #6B7280;
+        }
+        
+        /* Toggle Switch Custom (Warna Aksen Profesional) */
+        .toggle-switch {
+            appearance: none;
+            width: 40px;
+            height: 24px;
+            background-color: #383838;
+            border-radius: 9999px;
+            position: relative;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            flex-shrink: 0;
+            outline: none;
+        }
+        .toggle-switch:checked {
+            background-color: #4F46E5; /* Biru/Violet Aksen */
+        }
+        .toggle-switch::after {
+            content: '';
+            width: 20px;
+            height: 20px;
+            background-color: #FFFFFF;
+            border-radius: 9999px;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.2s;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+        }
+        .toggle-switch:checked::after {
+            transform: translateX(16px);
+        }
+
+        /* Select / Dropdown Style */
+        .select-style {
+            background-color: #1A1A1A; 
+            border: 1px solid #27272A;
+            color: #E0E0E0; 
+            padding: 0.4rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.9rem;
+            text-align: right;
+            cursor: pointer;
+        }
+
+        /* Input Text Style (Minimalis) */
+        .input-style {
+            background-color: #1A1A1A;
+            border: 1px solid #27272A;
+            color: #E0E0E0;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.9rem;
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+        
+        /* Tombol Keluar Akun */
+        .logout-button {
+            background-color: #B91C1C; /* Merah Solid */
+            transition: background-color 0.15s;
+        }
+        .logout-button:hover {
+            background-color: #991B1B;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Header -->
+    <header class="p-4 bg-black border-b border-[#1A1A1A] sticky top-0 z-20">
+        <h1 class="text-xl font-semibold text-white">Pengaturan Aplikasi</h1>
+    </header>
+
+    <!-- Konten Utama (Mobile Control Panel Layout) -->
+    <main class="max-w-xl mx-auto p-4 pb-20">
+
+        <!-- 1. ACCOUNT INFORMATION -->
+        <section class="control-panel p-4 rounded-xl mb-6">
+            <h2 class="section-header !pt-0">1. INFORMASI AKUN</h2>
+            
+            <!-- Profil & Status -->
+            <div class="flex items-center space-x-4 pb-4 border-b border-[#1A1A1A]">
+                <!-- Foto Profil & Identity -->
+                <div class="relative flex-shrink-0 cursor-pointer" onclick="ubahFotoProfil()">
+                    <img id="fotoProfil" src="https://placehold.co/64x64/4F46E5/FFFFFF?text=AB" alt="Foto Profil" class="w-16 h-16 rounded-full object-cover border-2 border-[#4F46E5]">
+                    <div class="absolute bottom-0 right-0 p-1 bg-white rounded-full text-black text-xs shadow-md">
+                        <!-- Icon pensil/edit -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zm-5.646 7.5l-2 2H6.5l2-2h2.071c-.79-.588-1.554-1.222-2.28-1.895z" />
+                        </svg>
+                    </div>
+                </div>
+                
+                <div class="flex-1 min-w-0">
+                    <p class="text-white text-lg font-semibold truncate">Ahmad Budiman</p>
+                    <div class="flex items-center space-x-2 mt-1">
+                        <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-yellow-600/20 text-yellow-300">Premium</span>
+                        <p class="text-[#A0A0A0] text-sm truncate">ahmad.budiman@konexa.id</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detail Akun yang Bisa Diubah -->
+            <div class="space-y-1 pt-1">
+                <div class="list-item !py-2" onclick="editName()">
+                    <span class="text-sm font-medium">Nama Lengkap</span>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm text-[#A0A0A0]">Ahmad Budiman</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="list-item !py-2" onclick="editPhone()">
+                    <span class="text-sm font-medium">Nomor HP</span>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm text-[#A0A0A0]">+62 812-XXXX-1234</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="list-item !py-2" onclick="ubahPassword()">
+                    <span class="text-sm font-medium">Ubah Kata Sandi</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </div>
+                <div class="list-item !py-2 border-none" onclick="manageLinkedAccounts()">
+                    <span class="text-sm font-medium">Akun Terhubung (Google/MS)</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. PREFERENCES (Ringkas & Cepat) -->
+        <section class="control-panel p-4 rounded-xl mb-6">
+            <h2 class="section-header">2. PREFERENSI UMUM</h2>
+
+            <div class="space-y-1">
+                <!-- Toggle Mute/Video Default -->
+                <div class="list-item">
+                    <label class="font-normal text-sm" for="micOff">Bergabung dengan Mikrofon Mati</label>
+                    <input type="checkbox" id="micOff" class="toggle-switch">
+                </div>
+                <div class="list-item">
+                    <label class="font-normal text-sm" for="camOff">Bergabung dengan Kamera Mati</label>
+                    <input type="checkbox" id="camOff" class="toggle-switch">
+                </div>
+                
+                <!-- Dropdown Theme -->
+                <div class="list-item">
+                    <label for="temaAplikasi" class="font-normal text-sm">Tema Tampilan</label>
+                    <select id="temaAplikasi" class="select-style">
+                        <option class="bg-gray-900" selected>Sistem</option>
+                        <option class="bg-gray-900">Gelap</option>
+                        <option class="bg-gray-900">Terang</option>
+                    </select>
+                </div>
+
+                <!-- Dropdown Language -->
+                <div class="list-item">
+                    <label for="bahasaAplikasi" class="font-normal text-sm">Bahasa Aplikasi</label>
+                    <select id="bahasaAplikasi" class="select-style">
+                        <option class="bg-gray-900" selected>Indonesia</option>
+                        <option class="bg-gray-900">English (US)</option>
+                    </select>
+                </div>
+                
+                <!-- Timezone (Read-Only) -->
+                <div class="list-item border-none">
+                    <span class="font-normal text-sm">Zona Waktu</span>
+                    <span class="text-sm text-[#8A8A8A]">Auto (GMT+7: Jakarta)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. AUDIO SETTINGS -->
+        <section class="control-panel p-4 rounded-xl mb-6">
+            <h2 class="section-header">3. PENGATURAN AUDIO</h2>
+
+            <div class="space-y-1">
+                <!-- Microphone Device Selector -->
+                <div class="list-item">
+                    <label class="font-normal text-sm">Input Mikrofon</label>
+                    <select class="select-style">
+                        <option class="bg-gray-900">Mic Internal</option>
+                        <option class="bg-gray-900">Mic Headset Bluetooth</option>
+                    </select>
+                </div>
+                
+                <!-- Speaker Output Selector -->
+                <div class="list-item">
+                    <label class="font-normal text-sm">Output Speaker</label>
+                    <select class="select-style">
+                        <option class="bg-gray-900">Speaker Utama</option>
+                        <option class="bg-gray-900">Headset Bluetooth</option>
+                    </select>
+                </div>
+
+                <!-- Mic Volume Indicator (Placeholder) -->
+                <div class="list-item flex-col items-start !py-4">
+                    <span class="font-normal text-sm mb-2">Indikator Volume Mikrofon</span>
+                    <div class="w-full h-2 bg-[#1A1A1A] rounded-full overflow-hidden">
+                        <!-- Simulated volume level -->
+                        <div class="h-full bg-green-500 rounded-full" style="width: 65%;"></div>
+                    </div>
+                </div>
+
+                <!-- Noise Suppression Level -->
+                <div class="list-item">
+                    <label class="font-normal text-sm">Peredam Kebisingan</label>
+                    <select class="select-style">
+                        <option class="bg-gray-900">Rendah</option>
+                        <option class="bg-gray-900" selected>Sedang</option>
+                        <option class="bg-gray-900">Tinggi</option>
+                    </select>
+                </div>
+                
+                <!-- Test Buttons -->
+                <div class="flex justify-between gap-4 pt-2 border-none">
+                    <button class="flex-1 py-2 text-sm rounded-lg bg-[#1A1A1A] text-white hover:bg-[#27272A] border border-[#27272A]" onclick="testMic()">
+                        Tes Mikrofon
+                    </button>
+                    <button class="flex-1 py-2 text-sm rounded-lg bg-[#1A1A1A] text-white hover:bg-[#27272A] border border-[#27272A]" onclick="testSpeaker()">
+                        Tes Speaker
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4. VIDEO SETTINGS -->
+        <section class="control-panel p-4 rounded-xl mb-6">
+            <h2 class="section-header">4. PENGATURAN VIDEO</h2>
+
+            <div class="space-y-1">
+                <!-- Camera Selector -->
+                <div class="list-item">
+                    <label class="font-normal text-sm">Sumber Kamera</label>
+                    <select class="select-style">
+                        <option class="bg-gray-900">Depan (Front)</option>
+                        <option class="bg-gray-900">Belakang (Back)</option>
+                    </select>
+                </div>
+                
+                <!-- Video Resolution -->
+                <div class="list-item">
+                    <label class="font-normal text-sm">Resolusi Video</label>
+                    <select class="select-style">
+                        <option class="bg-gray-900" selected>Auto</option>
+                        <option class="bg-gray-900">HD (720p)</option>
+                        <option class="bg-gray-900">SD (480p)</option>
+                    </select>
+                </div>
+
+                <!-- Camera Preview Box -->
+                <div class="flex flex-col items-start !py-4">
+                    <span class="font-normal text-sm text-[#A0A0A0] mb-2">Pratinjau Kamera</span>
+                    <div class="w-full aspect-video bg-[#282828] rounded-lg overflow-hidden border border-[#4F46E5]/50">
+                        <div class="flex items-center justify-center h-full text-[#A0A0A0] text-sm font-medium">
+                            Streaming Kamera Aktif
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Background Options -->
+                <div class="list-item flex-col items-start !py-4">
+                    <span class="font-normal text-sm mb-2">Opsi Latar Belakang</span>
+                    <div class="flex w-full justify-between gap-3 text-sm">
+                        <button class="flex-1 py-2 text-sm rounded-lg border border-gray-700 bg-gray-900 text-white font-medium hover:bg-gray-700/50" onclick="setBackground('none')">None</button>
+                        <button class="flex-1 py-2 text-sm rounded-lg border border-[#4F46E5] bg-[#4F46E5] text-white font-medium" onclick="setBackground('blur')">Blur</button>
+                        <button class="flex-1 py-2 text-sm rounded-lg border border-gray-700 bg-gray-900 text-white font-medium hover:bg-gray-700/50" onclick="setBackground('virtual')">Virtual</button>
+                    </div>
+                </div>
+
+                <!-- Adjust Lighting Toggle -->
+                <div class="list-item border-none">
+                    <label class="font-normal text-sm" for="adjustLighting">Koreksi Pencahayaan Rendah</label>
+                    <input type="checkbox" id="adjustLighting" class="toggle-switch">
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. MEETING CONTROLS -->
+        <section class="control-panel p-4 rounded-xl mb-6">
+            <h2 class="section-header">5. KONTROL RAPAT (HOST)</h2>
+            
+            <div class="space-y-1">
+                <div class="list-item">
+                    <label class="font-normal text-sm" for="allowUnmute">Izinkan Peserta Mengaktifkan Mikrofon</label>
+                    <input type="checkbox" id="allowUnmute" class="toggle-switch" checked>
+                </div>
+                
+                <div class="list-item">
+                    <label class="font-normal text-sm" for="enableChat">Aktifkan Obrolan (Chat)</label>
+                    <input type="checkbox" id="enableChat" class="toggle-switch" checked>
+                </div>
+                
+                <div class="list-item">
+                    <label class="font-normal text-sm" for="allowShareScreen">Izinkan Berbagi Layar</label>
+                    <input type="checkbox" id="allowShareScreen" class="toggle-switch">
+                </div>
+                
+                <div class="list-item">
+                    <label class="font-normal text-sm" for="showNames">Tampilkan Nama Peserta</label>
+                    <input type="checkbox" id="showNames" class="toggle-switch" checked>
+                </div>
+
+                <div class="list-item">
+                    <label class="font-normal text-sm" for="enableWaitingRoom">Aktifkan Ruang Tunggu</label>
+                    <input type="checkbox" id="enableWaitingRoom" class="toggle-switch" checked>
+                </div>
+                
+                <div class="list-item border-none">
+                    <label class="font-normal text-sm" for="hostOnlyStart">Hanya Host yang dapat memulai Rapat</label>
+                    <input type="checkbox" id="hostOnlyStart" class="toggle-switch">
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. NOTIFICATIONS -->
+        <section class="control-panel p-4 rounded-xl mb-6">
+            <h2 class="section-header">6. PEMBERITAHUAN</h2>
+
+            <div class="space-y-1">
+                <div class="list-item">
+                    <label class="font-normal text-sm" for="reminderMeeting">Pengingat Rapat</label>
+                    <input type="checkbox" id="reminderMeeting" class="toggle-switch" checked>
+                </div>
+                
+                <div class="list-item">
+                    <label class="font-normal text-sm" for="newMessageNotif">Pesan Obrolan Baru</label>
+                    <input type="checkbox" id="newMessageNotif" class="toggle-switch" checked>
+                </div>
+                
+                <div class="list-item">
+                    <label class="font-normal text-sm" for="participantJoin">Peserta Bergabung</label>
+                    <input type="checkbox" id="participantJoin" class="toggle-switch">
+                </div>
+                
+                <div class="list-item">
+                    <label class="font-normal text-sm" for="raiseHandNotif">Peserta Mengangkat Tangan</label>
+                    <input type="checkbox" id="raiseHandNotif" class="toggle-switch" checked>
+                </div>
+                
+                <div class="list-item border-none">
+                    <label class="font-normal text-sm" for="soundAlerts">Izinkan Suara Pemberitahuan</label>
+                    <input type="checkbox" id="soundAlerts" class="toggle-switch" checked>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. PRIVACY & SECURITY -->
+        <section class="control-panel p-4 rounded-xl mb-6">
+            <h2 class="section-header">7. PRIVASI & KEAMANAN</h2>
+
+            <div class="space-y-1">
+                <!-- Two-Factor Authentication -->
+                <div class="list-item" onclick="toggle2FA()">
+                    <span class="font-normal text-sm">Otentikasi Dua Faktor (2FA)</span>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-green-600/20 text-green-300">Aktif</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Manage Connected Devices -->
+                <div class="list-item" onclick="manageDevices()">
+                    <span class="font-normal text-sm">Kelola Perangkat Terhubung</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </div>
+                
+                <!-- Manage Active Sessions -->
+                <div class="list-item" onclick="manageSessions()">
+                    <span class="font-normal text-sm">Sesi Aktif</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </div>
+
+                <!-- Allow Discoverability -->
+                <div class="list-item">
+                    <label class="font-normal text-sm" for="allowDiscoverability">Dapat Ditemukan via Email/Phone</label>
+                    <input type="checkbox" id="allowDiscoverability" class="toggle-switch" checked>
+                </div>
+                
+                <!-- Blocked Users -->
+                <div class="list-item border-none" onclick="viewBlockedUsers()">
+                    <span class="font-normal text-sm">Kelola Pengguna yang Diblokir</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. APP INFO & LEGAL -->
+        <section class="control-panel p-4 rounded-xl mb-6">
+            <h2 class="section-header">8. INFO APLIKASI & LEGAL</h2>
+
+            <div class="space-y-1">
+                <div class="list-item" onclick="viewTerms()">
+                    <span class="font-normal text-sm">Ketentuan & Syarat</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </div>
+                
+                <div class="list-item" onclick="viewPrivacy()">
+                    <span class="font-normal text-sm">Kebijakan Privasi</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </div>
+
+                <div class="list-item border-none">
+                    <span class="font-normal text-sm">Versi Aplikasi</span>
+                    <span class="text-sm text-[#8A8A8A]">1.2.0 (Stable)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- LOGOUT BUTTON -->
+        <section class="pt-2 px-4">
+            <button class="logout-button text-white font-semibold py-3 rounded-xl text-md w-full shadow-lg transition-all" onclick="keluarAkun()">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 inline-block" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                Keluar Akun
+            </button>
+        </section>
+
+    </main>
+    
+    <script>
+        // --- Fungsi Simulasi Tindakan ---
+        // Menggunakan console.log sebagai pengganti alert/confirm di lingkungan iFrame/Mobile.
+        
+        function alert(message) {
+             console.log(`[Pesan Aplikasi]: ${message}`);
+        }
+
+        function confirm(message) {
+            console.log(`[Konfirmasi Aplikasi]: ${message} (Mengasumsikan YA untuk simulasi)`);
+            return true; 
+        }
+
+        function ubahFotoProfil() { alert('NAVIGASI: Membuka pemilih gambar untuk foto profil.'); }
+        function editName() { alert('NAVIGASI: Arahkan ke layar Edit Nama.'); }
+        function editPhone() { alert('NAVIGASI: Arahkan ke layar Edit Nomor HP.'); }
+        function ubahPassword() { alert('NAVIGASI: Arahkan ke layar Ubah Kata Sandi.'); }
+        function manageLinkedAccounts() { alert('NAVIGASI: Arahkan ke layar Kelola Akun Terhubung.'); }
+        
+        function testMic() { alert('SIMULASI: Memutar audio tes untuk mengecek input mikrofon.'); }
+        function testSpeaker() { alert('SIMULASI: Memainkan nada tes ke output speaker.'); }
+        function setBackground(option) { alert(`AKSI: Mengatur latar belakang video menjadi ${option}.`); }
+
+        function toggle2FA() { alert('NAVIGASI: Arahkan ke layar pengaturan Otentikasi Dua Faktor.'); }
+        function manageDevices() { alert('NAVIGASI: Arahkan ke layar Kelola Perangkat Terhubung.'); }
+        function manageSessions() { alert('NAVIGASI: Arahkan ke layar Sesi Aktif.'); }
+        function viewBlockedUsers() { alert('NAVIGASI: Arahkan ke layar Kelola Pengguna yang Diblokir.'); }
+        
+        function viewTerms() { alert('NAVIGASI: Tampilkan laman Syarat & Ketentuan.'); }
+        function viewPrivacy() { alert('NAVIGASI: Tampilkan laman Kebijakan Privasi.'); }
+        
+        function keluarAkun() {
+            if (confirm('Anda yakin ingin keluar dari akun?')) {
+                alert('Berhasil: Anda telah keluar akun.');
+            }
+        }
+    </script>
+</body>
+</html>

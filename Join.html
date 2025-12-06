@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Gabung Rapat</title>
+    <!-- Muat Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        :root {
+            --color-primary: #3b82f6; /* blue-500 */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa; /* Light background for contrast */
+        }
+        .main-container {
+            min-height: 100vh;
+            padding-top: 5rem; /* Ruang untuk header tetap */
+            padding-bottom: 7rem; /* Ruang untuk tombol Gabung tetap */
+        }
+        .icon-small {
+            width: 1.25rem; /* w-5 */
+            height: 1.25rem; /* h-5 */
+        }
+        /* Custom styling for inputs to look consistent */
+        input[type="text"], input[type="number"] {
+            border: 1px solid #d1d5db; /* gray-300 */
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem; /* rounded-lg */
+            transition: all 0.2s;
+            background-color: white;
+        }
+        input[type="text"]:focus, input[type="number"]:focus {
+            border-color: #3b82f6; /* blue-500 */
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+        }
+        
+        /* Dark Mode adjustments for inputs */
+        .dark input[type="text"], .dark input[type="number"] {
+            background-color: #1f2937; /* gray-800 */
+            border-color: #4b5563; /* gray-600 */
+            color: #f3f4f6; /* gray-100 */
+        }
+        .dark input[type="text"]:focus, .dark input[type="number"]:focus {
+            border-color: #60a5fa; /* blue-400 */
+        }
+
+        .toggle-label {
+            cursor: pointer;
+        }
+
+        .preview-box {
+            height: 200px;
+            background-color: #1f2937; /* Dark background for simulation */
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+</head>
+<body class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+
+    <!-- Header Mobile Tetap (Fixed Top Bar) -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-800 shadow-lg border-b border-gray-100 dark:border-gray-700">
+        <div class="px-6 py-4 flex items-center justify-between">
+            <h1 class="text-xl font-bold text-gray-900 dark:text-white">Gabung Rapat</h1>
+            <button class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition" onclick="showMessage('Navigasi', 'Kembali ke Halaman Sebelumnya (Placeholder)')">
+                 <!-- Icon 'X' atau Close -->
+                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-small"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <div id="app" class="w-full main-container px-4 sm:px-6 max-w-lg mx-auto">
+        <form id="join-form" class="space-y-6 mt-4">
+
+            <!-- Bagian 1: Input Meeting ID -->
+            <div class="space-y-2">
+                <label for="meeting-id" class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    ID Rapat <span class="text-red-500">*</span>
+                </label>
+                <input
+                    type="text"
+                    id="meeting-id"
+                    name="meeting-id"
+                    placeholder="Contoh: ABC-123-XYZ"
+                    required
+                    maxlength="11"
+                    class="w-full p-3 border border-gray-300 dark:border-gray-700 rounded-xl shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:text-white text-lg font-mono text-center tracking-widest uppercase"
+                >
+            </div>
+            
+            <!-- Bagian 2: Input Nama (Opsional/Jika belum login) -->
+            <div class="space-y-2">
+                <label for="user-name" class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Nama Anda (Akan muncul di rapat)
+                </label>
+                <input
+                    type="text"
+                    id="user-name"
+                    name="user-name"
+                    placeholder="Contoh: Budi Santoso"
+                    class="w-full p-3 border border-gray-300 dark:border-gray-700 rounded-xl shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:text-white"
+                >
+            </div>
+
+            <!-- Bagian 3: Preview Kamera (Placeholder) -->
+            <div class="space-y-2">
+                <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-2">Pratinjau Anda</h2>
+                <div id="camera-preview" class="preview-box">
+                    <span id="preview-status">Kamera Nonaktif</span>
+                </div>
+            </div>
+            
+            <!-- Bagian 4: Kontrol Pra-Bergabung (Kamera & Mic) -->
+            <div class="grid grid-cols-2 gap-4 pt-2">
+                
+                <!-- Toggle Kamera -->
+                <div class="flex flex-col items-center justify-center p-3 bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-100 dark:border-gray-700">
+                    <label for="camera-toggle" class="flex flex-col items-center space-y-2 text-base font-medium text-gray-800 dark:text-gray-200 toggle-label">
+                        <!-- Icon Kamera (Placeholder ON/OFF) -->
+                        <svg id="camera-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-small text-gray-400"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                        <span id="camera-status-text">Kamera Nonaktif</span>
+                        <input type="checkbox" id="camera-toggle" class="hidden">
+                    </label>
+                </div>
+
+                <!-- Toggle Mikrofon -->
+                <div class="flex flex-col items-center justify-center p-3 bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-100 dark:border-gray-700">
+                    <label for="mic-toggle" class="flex flex-col items-center space-y-2 text-base font-medium text-gray-800 dark:text-gray-200 toggle-label">
+                        <!-- Icon Mic (Placeholder ON/OFF) -->
+                        <svg id="mic-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-small text-gray-400"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                        <span id="mic-status-text">Mikrofon Nonaktif</span>
+                        <input type="checkbox" id="mic-toggle" class="hidden">
+                    </label>
+                </div>
+
+            </div>
+
+            <!-- Spacer untuk tombol tetap di bawah -->
+            <div class="h-10"></div>
+        </form>
+    </div>
+
+    <!-- Tombol Gabung Rapat (Fixed Bottom) -->
+    <div class="p-4 fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-800 shadow-2xl border-t border-gray-100 dark:border-gray-700 z-30 max-w-lg mx-auto">
+        <button
+            id="join-meeting-button"
+            class="w-full flex items-center justify-center space-x-2 px-4 py-3 rounded-xl font-semibold text-lg transition-all shadow-md bg-green-600 text-white hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-500 focus:ring-opacity-50 hover:shadow-lg"
+            onclick="handleJoinMeeting()"
+        >
+            <!-- Menggunakan SVG sederhana untuk icon Join -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-small"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 19H7a4 4 0 0 1 0-8h11a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4z"/></svg>
+            <span>Gabung Rapat</span>
+        </button>
+    </div>
+
+    <!-- Modal Kustom untuk Pesan -->
+    <div id="message-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[100]">
+        <div id="modal-content" class="bg-white dark:bg-gray-800 rounded-xl p-6 max-w-sm w-full shadow-2xl transform scale-95 transition-transform duration-300">
+            <h3 id="modal-title" class="text-xl font-bold text-gray-900 dark:text-white mb-4">Pesan</h3>
+            <p id="modal-message" class="text-gray-700 dark:text-gray-300 mb-6"></p>
+            
+            <button onclick="closeModal()" class="w-full bg-blue-600 text-white py-3 mt-4 rounded-xl hover:bg-blue-700 transition font-semibold shadow-md">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- Fungsi Utility & Data ---
+        
+        /** Menampilkan modal kustom sebagai pengganti alert() */
+        function showMessage(title, message, isSuccess = false) {
+            const modalTitle = document.getElementById('modal-title');
+            const modalMessage = document.getElementById('modal-message');
+            const modal = document.getElementById('message-modal');
+            const modalContent = document.getElementById('modal-content');
+            
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            
+            // Atur warna header modal untuk sukses/error
+            if (isSuccess) {
+                modalTitle.classList.add('text-green-600', 'dark:text-green-400');
+                modalTitle.classList.remove('text-red-600', 'dark:text-red-400');
+            } else {
+                 modalTitle.classList.remove('text-green-600', 'dark:text-green-400');
+                 modalTitle.classList.add('text-red-600', 'dark:text-red-400');
+            }
+            
+            modal.classList.remove('hidden');
+            // Animasikan konten modal untuk pop-up effect
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95');
+                modalContent.classList.add('scale-100');
+            }, 10);
+        }
+
+        /** Menutup modal kustom */
+        function closeModal() {
+            const modal = document.getElementById('message-modal');
+            const modalContent = document.getElementById('modal-content');
+
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // --- Logika Toggle ---
+        function updateCameraToggle(checked) {
+            const previewStatus = document.getElementById('preview-status');
+            const cameraIcon = document.getElementById('camera-icon');
+            const cameraStatusText = document.getElementById('camera-status-text');
+
+            if (checked) {
+                previewStatus.textContent = 'Kamera Aktif (Simulasi)';
+                cameraStatusText.textContent = 'Kamera Aktif';
+                cameraIcon.classList.remove('text-gray-400');
+                cameraIcon.classList.add('text-blue-500', 'ring-2', 'ring-blue-500', 'rounded-full', 'p-1', 'bg-blue-100/30');
+            } else {
+                previewStatus.textContent = 'Kamera Nonaktif';
+                cameraStatusText.textContent = 'Kamera Nonaktif';
+                cameraIcon.classList.add('text-gray-400');
+                cameraIcon.classList.remove('text-blue-500', 'ring-2', 'ring-blue-500', 'rounded-full', 'p-1', 'bg-blue-100/30');
+            }
+        }
+
+        function updateMicToggle(checked) {
+            const micIcon = document.getElementById('mic-icon');
+            const micStatusText = document.getElementById('mic-status-text');
+
+            if (checked) {
+                micStatusText.textContent = 'Mikrofon Aktif';
+                micIcon.classList.remove('text-gray-400');
+                micIcon.classList.add('text-red-500', 'ring-2', 'ring-red-500', 'rounded-full', 'p-1', 'bg-red-100/30');
+            } else {
+                micStatusText.textContent = 'Mikrofon Nonaktif';
+                micIcon.classList.add('text-gray-400');
+                micIcon.classList.remove('text-red-500', 'ring-2', 'ring-red-500', 'rounded-full', 'p-1', 'bg-red-100/30');
+            }
+        }
+
+
+        // --- Handler Aksi Utama ---
+
+        function handleJoinMeeting() {
+            const form = document.getElementById('join-form');
+            
+            // Validasi input wajib
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            
+            // Ambil nilai dari form
+            const meetingId = document.getElementById('meeting-id').value.trim();
+            const userName = document.getElementById('user-name').value.trim() || "Pengguna Anonim"; // Default jika kosong
+            const cameraOn = document.getElementById('camera-toggle').checked;
+            const micOn = document.getElementById('mic-toggle').checked;
+            
+            if (meetingId.length < 11) {
+                showMessage("Kesalahan", "ID Rapat tidak valid. Pastikan ID Rapat diisi dengan benar.");
+                return;
+            }
+
+            // Simulasikan proses bergabung rapat
+            console.log("Mencoba bergabung rapat...");
+            const joinData = {
+                meetingId: meetingId,
+                userName: userName,
+                camera: cameraOn ? "ON" : "OFF",
+                mic: micOn ? "ON" : "OFF",
+            };
+
+            // Tampilkan hasil sukses
+            showMessage(
+                "Berhasil Gabung!", 
+                `Anda siap bergabung ke rapat dengan ID ${meetingId} sebagai ${userName}. Memulai koneksi... (Kamera: ${joinData.camera}, Mikrofon: ${joinData.mic})`, 
+                true
+            );
+
+            console.log("Detail Bergabung:", joinData);
+        }
+
+        // --- Inisialisasi & Event Listeners ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const cameraToggle = document.getElementById('camera-toggle');
+            const micToggle = document.getElementById('mic-toggle');
+
+            // Set default state (kamera & mic OFF)
+            cameraToggle.checked = false;
+            micToggle.checked = false;
+
+            // Inisialisasi UI awal
+            updateCameraToggle(cameraToggle.checked);
+            updateMicToggle(micToggle.checked);
+            
+            // Listener untuk Toggle Kamera
+            cameraToggle.addEventListener('change', (e) => {
+                updateCameraToggle(e.target.checked);
+            });
+            
+            // Listener untuk Toggle Mikrofon
+            micToggle.addEventListener('change', (e) => {
+                updateMicToggle(e.target.checked);
+            });
+            
+            // Dark mode preference check
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+            }
+        });
+    </script>
+</body>
+</html>

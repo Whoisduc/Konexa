@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Pertemuan - Konexa</title>
+    <!-- Memuat Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Menggunakan font Inter -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a1a1a;
+            color: #ffffff;
+            padding-bottom: 4rem; 
+        }
+        .action-button {
+            transition: transform 0.1s, background-color 0.1s;
+        }
+        .action-button:active {
+            transform: scale(0.97);
+        }
+        .meeting-card {
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.4);
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        .meeting-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.6);
+        }
+        .tab-active {
+            border-bottom: 3px solid #6366f1; /* Indigo-500 */
+            color: #ffffff;
+            font-weight: 600;
+        }
+        /* Style untuk modal */
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Header dengan Tombol Shortcut Buat Pertemuan -->
+    <header class="p-4 bg-gray-900 flex justify-between items-center sticky top-0 z-30 border-b border-gray-800">
+        <h1 class="text-xl font-bold flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.814a4 4 0 000-5.656l-4-4a4 4 0 10-5.656 5.656l1.1 1.1" />
+            </svg>
+            <span class="text-white">Daftar Pertemuan</span>
+        </h1>
+        <button class="action-button bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2 px-4 rounded-lg shadow-lg text-sm transition duration-150" aria-label="Buat Pertemuan Baru" onclick="alert('TODO: Navigasi ke Halaman Buat Pertemuan')">
+            <span class="hidden sm:inline">Buat Pertemuan</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+            </svg>
+        </button>
+    </header>
+
+    <!-- Bilah Pencarian dan Filter -->
+    <div class="p-4 bg-gray-900 sticky top-16 z-20 border-b border-gray-800">
+        <div class="flex flex-col sm:flex-row gap-3">
+            <!-- Input Pencarian -->
+            <input type="text" id="inputPencarian" oninput="saringDanTampilkan()" placeholder="Cari berdasarkan judul pertemuan..." 
+                   class="flex-1 p-2 rounded-lg bg-gray-800 border border-gray-700 focus:ring-indigo-500 focus:border-indigo-500 text-sm text-white placeholder-gray-500">
+            
+            <!-- Dropdown Filter -->
+            <select id="filterPilihan" onchange="saringDanTampilkan()" 
+                    class="w-full sm:w-auto p-2 rounded-lg bg-gray-800 border border-gray-700 focus:ring-indigo-500 focus:border-indigo-500 text-sm text-white">
+                <option value="Semua">Semua Pertemuan</option>
+                <option value="Mendatang">Mendatang</option>
+                <option value="Selesai">Selesai/Dibatalkan</option>
+                <option value="Host">Host Saya Saja</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Bilah Tab untuk Beralih Konten -->
+    <div class="sticky top-[114px] z-10 bg-gray-900 border-b border-gray-800">
+        <div class="flex justify-around text-center text-gray-400">
+            <!-- Tombol Tab: Mendatang -->
+            <button id="tab-mendatang" class="flex-1 py-3 text-sm tab-active hover:bg-gray-800 transition duration-150" onclick="gantiTab('mendatang')">
+                Pertemuan Mendatang
+            </button>
+            <!-- Tombol Tab: Riwayat -->
+            <button id="tab-riwayat" class="flex-1 py-3 text-sm hover:bg-gray-800 transition duration-150" onclick="gantiTab('riwayat')">
+                Riwayat Meeting
+            </button>
+        </div>
+    </div>
+
+    <!-- Konten Utama Container -->
+    <main class="p-4">
+        <!-- Konten Pertemuan Mendatang (Akan diisi oleh JS) -->
+        <div id="kontenMendatang" class="space-y-4">
+            <!-- Data akan dirender di sini -->
+        </div>
+
+        <!-- Konten Riwayat Pertemuan (Awalnya tersembunyi) -->
+        <div id="kontenRiwayat" class="space-y-4 hidden">
+            <!-- Data akan dirender di sini -->
+        </div>
+
+        <!-- Placeholder untuk pesan feedback Salin Tautan -->
+        <div id="pesanFeedback" class="fixed bottom-20 left-1/2 transform -translate-x-1/2 p-3 bg-green-600 text-white rounded-xl shadow-xl opacity-0 transition-opacity duration-300 pointer-events-none text-sm z-30">
+            Tautan berhasil disalin!
+        </div>
+        
+        <!-- Placeholder untuk pesan tidak ada pertemuan -->
+        <div id="tidakAdaMeeting" class="hidden text-center p-8 mt-10 text-gray-400">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 mx-auto text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-4 4V3m-4 16h8M6 19h12a2 2 0 002-2V7a2 2 0 00-2-2H6a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <p class="mt-3 text-lg font-semibold">Tidak ada pertemuan yang ditemukan.</p>
+            <p class="text-sm">Coba ubah kriteria pencarian atau filter Anda.</p>
+        </div>
+    </main>
+
+    <!-- Navigasi Bawah (Tetap) -->
+    <nav class="fixed bottom-0 w-full bg-gray-900 border-t border-gray-800 shadow-2xl z-20">
+        <div class="flex justify-around items-center h-16">
+            <div class="text-indigo-400 flex flex-col items-center text-xs">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
+                </svg>
+                Beranda
+            </div>
+            <div class="text-gray-500 flex flex-col items-center text-xs">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20v-2c0-.342-.093-.68-.25-1a2 2 0 00-1.414-1.414c-.342-.093-.68-.25-1-.25H7c-.342 0-.68.093-1 .25a2 2 0 00-1.414 1.414c-.157.32-.25.658-.25 1v2m10-4h2m-6 0h2" />
+                </svg>
+                Kontak
+            </div>
+            <div class="text-gray-500 flex flex-col items-center text-xs">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                Profil
+            </div>
+        </div>
+    </nav>
+    
+    <!-- MODAL INFORMASI DETAIL PERTEMUAN (Tersembunyi secara default) -->
+    <div id="modalDetailPertemuan" class="fixed inset-0 modal-overlay z-40 hidden flex items-center justify-center p-4" onclick="tutupModal(event)">
+        <div class="bg-gray-800 w-full max-w-sm rounded-xl p-6 shadow-2xl transform transition-all duration-300" onclick="event.stopPropagation()">
+            <!-- Header Modal -->
+            <div class="flex justify-between items-center mb-4 border-b border-gray-700 pb-3">
+                <h3 id="judulModal" class="text-xl font-bold text-white"></h3>
+                <button onclick="tutupModal()" class="text-gray-400 hover:text-white p-1 rounded-full bg-gray-700 hover:bg-gray-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Isi Detail Pertemuan -->
+            <div class="space-y-3 text-sm text-gray-300">
+                <p class="flex justify-between items-center">
+                    <span class="font-medium text-gray-400">ID Pertemuan:</span> 
+                    <span id="idModal" class="font-mono text-indigo-400"></span>
+                </p>
+                <p class="flex justify-between items-center">
+                    <span class="font-medium text-gray-400">Host:</span> 
+                    <span id="hostModal" class="text-white font-semibold"></span>
+                </p>
+                <p class="flex justify-between items-center">
+                    <span class="font-medium text-gray-400">Tanggal & Waktu:</span> 
+                    <span id="tanggalWaktuModal" class="text-white"></span>
+                </p>
+                <p class="flex justify-between items-center">
+                    <span class="font-medium text-gray-400">Durasi:</span> 
+                    <span id="durasiModal" class="text-white"></span>
+                </p>
+                <p class="flex justify-between items-center">
+                    <span class="font-medium text-gray-400">Jumlah Peserta:</span> 
+                    <span id="pesertaModal" class="text-white"></span>
+                </p>
+                <div class="pt-2">
+                    <p class="font-medium text-gray-400 mb-1">Tautan Pertemuan:</p>
+                    <div class="flex">
+                         <span id="tautanModal" class="truncate text-indigo-400 text-xs py-2 px-3 bg-gray-700 rounded-l-lg w-full"></span>
+                         <button id="tombolSalinTautanModal" class="action-button bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2 px-3 rounded-r-lg text-xs flex items-center justify-center">
+                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                         </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aksi Modal (Ubah/Hapus) -->
+            <div id="aksiModal" class="flex space-x-3 pt-6 border-t border-gray-700 mt-6">
+                <button id="tombolUbahModal" class="action-button flex-1 bg-yellow-600 hover:bg-yellow-500 text-white font-semibold py-2 rounded-lg text-sm" onclick="alert('TODO: Ubah Pertemuan')">
+                    Ubah
+                </button>
+                <button id="tombolHapusModal" class="action-button flex-1 bg-red-600 hover:bg-red-500 text-white font-semibold py-2 rounded-lg text-sm" onclick="alert('TODO: Hapus Pertemuan')">
+                    Hapus
+                </button>
+            </div>
+            
+            <!-- Pesan Pembatalan (Hanya untuk pertemuan yang dibatalkan) -->
+            <div id="infoDibatalkanModal" class="mt-4 p-3 bg-red-800 rounded-lg hidden">
+                <p class="text-sm font-semibold text-red-300 flex items-center">
+                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Dibatalkan: <span id="alasanBatalModal" class="ml-1 font-normal"></span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Dummy untuk Pertemuan
+        const dataMeeting = [
+            // Pertemuan Mendatang
+            { id: '8903451234', title: 'Review Sprint 2 & Finalisasi', date: 'Rabu, 4 Des 2025', time: '19:30 WIB', status: 'Mendatang', type: 'Host', host: 'Anda', duration: '1 jam', participants: 5, link: 'https://konexa.app/join/8903451234' },
+            { id: '5678905432', title: 'Presentasi Project Aplikasi E-Commerce', date: 'Jumat, 6 Des 2025', time: '10:00 WIB', status: 'Mendatang', type: 'Peserta', host: 'Jane Doe', duration: '1 jam 30 menit', participants: 8, link: 'https://konexa.app/join/5678905432' },
+            { id: '1122334455', title: 'Brainstorming Fitur Baru Mobile App', date: 'Senin, 9 Des 2025', time: '14:00 WIB', status: 'Mendatang', type: 'Host', host: 'Anda', duration: '30 menit', participants: 3, link: 'https://konexa.app/join/1122334455' },
+            // Riwayat Pertemuan
+            { id: '0011223344', title: 'Sesi Integrasi Database Backend', date: '29 Nov 2025', time: '14:00 WIB', status: 'Selesai', type: 'Host', host: 'Anda', duration: '1 jam 15 menit', participants: 4, isCancelled: false, link: 'https://konexa.app/join/0011223344' },
+            { id: '9988776655', title: 'Diskusi Anggaran Kuartal 4', date: '25 Nov 2025', time: '11:00 WIB', status: 'Dibatalkan', type: 'Peserta', host: 'Jane Doe', duration: '0 menit', participants: 6, isCancelled: true, cancelReason: 'Host sakit', link: 'https://konexa.app/join/9988776655' },
+            { id: '5544332211', title: 'KICK-OFF Project Baru', date: '15 Nov 2025', time: '09:00 WIB', status: 'Selesai', type: 'Host', host: 'Anda', duration: '45 menit', participants: 7, isCancelled: false, link: 'https://konexa.app/join/5544332211' }
+        ];
+
+        let tabAktif = 'mendatang'; // State untuk tab aktif
+
+        document.addEventListener('DOMContentLoaded', () => {
+            saringDanTampilkan(); // Render data awal
+        });
+
+        // =======================================================
+        // FUNGSIONALITAS UTAMA: RENDERING & FILTERING
+        // =======================================================
+
+        function renderKartuMeeting(pertemuan) {
+            let warnaStatus;
+            let teksStatus;
+            let warnaBatasKartu;
+            let aksiHtml = '';
+
+            // Tentukan warna dan teks berdasarkan status
+            if (pertemuan.status === 'Mendatang') {
+                warnaStatus = 'text-green-400';
+                teksStatus = 'Mendatang';
+                warnaBatasKartu = 'border-indigo-500';
+                
+                // Aksi untuk Mendatang
+                aksiHtml = `
+                    <div class="flex space-x-2 pt-2">
+                        <button class="action-button flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2 rounded-lg shadow-lg text-sm" onclick="event.stopPropagation(); alert('TODO: Masuk Pertemuan ${pertemuan.id}')">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1 inline-block" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M10 9a3 3 0 100-6 3 3 0 000 6zM9.002 18.003a2.99 2.99 0 01-1.41-5.698l-.053-.024A9.953 9.953 0 0010 16a9.953 9.953 0 002.46-3.719l-.053.024A2.99 2.99 0 0110.002 18.003z" />
+                            </svg>
+                            GABUNG
+                        </button>
+                        <button class="action-button bg-gray-700 hover:bg-gray-600 text-white font-medium py-2 px-3 rounded-lg text-sm flex items-center justify-center w-1/3" onclick="event.stopPropagation(); salinTautan('${pertemuan.link}')">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                            Tautan
+                        </button>
+                    </div>
+                `;
+            } else if (pertemuan.status === 'Selesai') {
+                warnaStatus = 'text-green-400';
+                teksStatus = 'Selesai';
+                warnaBatasKartu = 'border-green-500';
+                 // Aksi untuk Riwayat
+                aksiHtml = `
+                    <div class="pt-2">
+                        <button class="action-button w-full bg-gray-700 hover:bg-gray-600 text-white font-medium py-2 rounded-lg text-sm flex items-center justify-center" onclick="event.stopPropagation(); tampilkanDetail('${pertemuan.id}')">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            Lihat Detail
+                        </button>
+                    </div>
+                `;
+            } else if (pertemuan.status === 'Dibatalkan') {
+                warnaStatus = 'text-red-400';
+                teksStatus = 'Dibatalkan';
+                warnaBatasKartu = 'border-red-500';
+                 // Aksi untuk Riwayat
+                 aksiHtml = `
+                    <div class="pt-2">
+                        <button class="action-button w-full bg-gray-700 hover:bg-gray-600 text-white font-medium py-2 rounded-lg text-sm flex items-center justify-center" onclick="event.stopPropagation(); tampilkanDetail('${pertemuan.id}')">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            Lihat Detail
+                        </button>
+                    </div>
+                `;
+            }
+
+            // Konten untuk Pertemuan Mendatang
+            if (pertemuan.status === 'Mendatang') {
+                return `
+                    <div class="meeting-card bg-gray-800 p-4 rounded-xl border-l-4 ${warnaBatasKartu} space-y-3" onclick="tampilkanDetail('${pertemuan.id}')">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-lg font-semibold text-white truncate w-full sm:w-4/5">${pertemuan.title}</h3>
+                                <p class="text-xs text-gray-400 mt-1">Status: <span class="${warnaStatus} font-semibold">${teksStatus}</span></p>
+                            </div>
+                            <!-- Hanya tampilkan tombol ubah/hapus jika user adalah host -->
+                            ${pertemuan.type === 'Host' ? `
+                                <div class="flex space-x-1">
+                                    <button class="action-button text-gray-400 hover:text-yellow-400 p-1 rounded-full text-xs" aria-label="Ubah Pertemuan" onclick="event.stopPropagation(); alert('TODO: Ubah Pertemuan ${pertemuan.id}')">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+                                    </button>
+                                    <button class="action-button text-gray-400 hover:text-red-500 p-1 rounded-full text-xs" aria-label="Hapus Pertemuan" onclick="event.stopPropagation(); alert('TODO: Hapus Pertemuan ${pertemuan.id}')">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                    </button>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <div class="text-sm space-y-1 text-gray-300">
+                            <p class="flex items-center"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                ${pertemuan.date}, <span class="font-bold ml-1 text-indigo-400">${pertemuan.time}</span>
+                            </p>
+                            <p class="flex items-center"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 16v-6a2 2 0 114 0v6m3 0V4a2 2 0 00-2-2H9a2 2 0 00-2 2v12m5 4a2 2 0 100-4 2 2 0 000 4z" /></svg>
+                                ID: ${pertemuan.id}
+                            </p>
+                        </div>
+                        ${aksiHtml}
+                    </div>
+                `;
+            } else { // Konten untuk Riwayat Pertemuan (Selesai / Dibatalkan)
+                 return `
+                    <div class="meeting-card bg-gray-800 p-4 rounded-xl border-l-4 ${warnaBatasKartu} space-y-3" onclick="tampilkanDetail('${pertemuan.id}')">
+                        <h3 class="text-lg font-semibold text-white">${pertemuan.title}</h3>
+                        <p class="text-xs text-gray-400">Status: <span class="${warnaStatus} font-semibold">${teksStatus}</span></p>
+                        
+                        <!-- Detail Riwayat -->
+                        <div class="text-sm space-y-1 text-gray-300">
+                            <p class="flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2 ${warnaStatus}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-4 4V3m-4 12h8m-8 4h8m-8 4h8" />
+                                </svg>
+                                Tanggal ${pertemuan.status === 'Selesai' ? 'Selesai' : 'Asli'}: <span class="font-bold ml-1 text-white">${pertemuan.date}</span>
+                            </p>
+                            <p class="flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2 ${warnaStatus}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                Durasi: <span class="font-bold ml-1 text-white">${pertemuan.duration}</span>
+                            </p>
+                        </div>
+                        ${aksiHtml}
+                    </div>
+                `;
+            }
+        }
+
+        // Fungsi untuk memfilter dan me-render daftar pertemuan
+        function saringDanTampilkan() {
+            const inputPencarian = document.getElementById('inputPencarian').value.toLowerCase();
+            const filterPilihan = document.getElementById('filterPilihan').value;
+            const kontainerMendatang = document.getElementById('kontenMendatang');
+            const kontainerRiwayat = document.getElementById('kontenRiwayat');
+            const elTidakAdaMeeting = document.getElementById('tidakAdaMeeting');
+            
+            kontainerMendatang.innerHTML = '';
+            kontainerRiwayat.innerHTML = '';
+            let hitungMendatang = 0;
+            let hitungRiwayat = 0;
+
+            const pertemuanTersaring = dataMeeting.filter(pertemuan => {
+                // Filter Pencarian Judul
+                const cocokPencarian = pertemuan.title.toLowerCase().includes(inputPencarian);
+                if (!cocokPencarian) return false;
+
+                // Filter Tipe (Mendatang, Selesai, Host)
+                if (filterPilihan === 'Mendatang') {
+                    return pertemuan.status === 'Mendatang';
+                }
+                if (filterPilihan === 'Selesai') {
+                    return pertemuan.status === 'Selesai' || pertemuan.status === 'Dibatalkan';
+                }
+                if (filterPilihan === 'Host') {
+                    return pertemuan.type === 'Host';
+                }
+                return true; // Filter 'Semua'
+            });
+
+            // Pisahkan dan render
+            pertemuanTersaring.forEach(pertemuan => {
+                const kartuHtml = renderKartuMeeting(pertemuan);
+                if (pertemuan.status === 'Mendatang') {
+                    kontainerMendatang.innerHTML += kartuHtml;
+                    hitungMendatang++;
+                } else {
+                    kontainerRiwayat.innerHTML += kartuHtml;
+                    hitungRiwayat++;
+                }
+            });
+
+            // Tampilkan pesan "Tidak ada pertemuan" jika kedua tab kosong
+            if (hitungMendatang === 0 && hitungRiwayat === 0) {
+                 elTidakAdaMeeting.classList.remove('hidden');
+            } else {
+                 elTidakAdaMeeting.classList.add('hidden');
+            }
+            
+            // Render tab aktif saat ini
+            gantiTab(tabAktif);
+        }
+        
+        // =======================================================
+        // FUNGSIONALITAS: TAB SWITCHING
+        // =======================================================
+
+        function gantiTab(namaTab) {
+            tabAktif = namaTab;
+            const kontainerMendatang = document.getElementById('kontenMendatang');
+            const kontainerRiwayat = document.getElementById('kontenRiwayat');
+            const tabMendatang = document.getElementById('tab-mendatang');
+            const tabRiwayat = document.getElementById('tab-riwayat');
+
+            // Reset semua kelas tab
+            tabMendatang.classList.remove('tab-active');
+            tabRiwayat.classList.remove('tab-active');
+            kontainerMendatang.classList.add('hidden');
+            kontainerRiwayat.classList.add('hidden');
+
+            // Logika tampilan konten dan aktifkan tab
+            if (namaTab === 'mendatang') {
+                kontainerMendatang.classList.remove('hidden');
+                tabMendatang.classList.add('tab-active');
+            } else if (namaTab === 'riwayat') {
+                kontainerRiwayat.classList.remove('hidden');
+                tabRiwayat.classList.add('tab-active');
+            }
+        }
+        
+        // =======================================================
+        // FUNGSIONALITAS: MODAL DETAIL
+        // =======================================================
+
+        function tampilkanDetail(idPertemuan) {
+            const pertemuan = dataMeeting.find(m => m.id === idPertemuan);
+            if (!pertemuan) return;
+
+            // Isi data ke Modal
+            document.getElementById('judulModal').textContent = pertemuan.title;
+            document.getElementById('idModal').textContent = pertemuan.id;
+            document.getElementById('hostModal').textContent = pertemuan.host;
+            // Gunakan properti 'status' untuk menyesuaikan tampilan waktu
+            const tglWktText = pertemuan.status === 'Mendatang' 
+                ? `${pertemuan.date}, ${pertemuan.time}` 
+                : `${pertemuan.date} (Selesai)`;
+            document.getElementById('tanggalWaktuModal').textContent = tglWktText;
+            document.getElementById('durasiModal').textContent = pertemuan.duration;
+            document.getElementById('pesertaModal').textContent = `${pertemuan.participants} Peserta`;
+            
+            const elemenTautanModal = document.getElementById('tautanModal');
+            elemenTautanModal.textContent = pertemuan.link;
+            
+            // Pasang event listener untuk salin tautan di modal
+            document.getElementById('tombolSalinTautanModal').onclick = (e) => {
+                e.stopPropagation(); 
+                salinTautan(pertemuan.link);
+            };
+
+            // Tampilkan/sembunyikan tombol aksi Ubah/Hapus
+            const aksiModal = document.getElementById('aksiModal');
+            // Aksi hanya muncul jika status Mendatang DAN tipe Host
+            if (pertemuan.type === 'Host' && pertemuan.status === 'Mendatang') {
+                aksiModal.classList.remove('hidden');
+            } else {
+                aksiModal.classList.add('hidden');
+            }
+            
+            // Tampilkan/sembunyikan info pembatalan
+            const infoDibatalkanModal = document.getElementById('infoDibatalkanModal');
+            if (pertemuan.status === 'Dibatalkan') {
+                infoDibatalkanModal.classList.remove('hidden');
+                document.getElementById('alasanBatalModal').textContent = pertemuan.cancelReason || 'Tidak ada alasan yang dicatat.';
+            } else {
+                infoDibatalkanModal.classList.add('hidden');
+            }
+
+            // Tampilkan Modal
+            document.getElementById('modalDetailPertemuan').classList.remove('hidden');
+        }
+
+        function tutupModal(event) {
+            // Tutup modal jika user mengklik overlay atau tombol tutup
+            if (!event || event.target.id === 'modalDetailPertemuan') {
+                document.getElementById('modalDetailPertemuan').classList.add('hidden');
+            }
+        }
+        
+        // =======================================================
+        // FUNGSIONALITAS: SALIN TAUTAN
+        // =======================================================
+
+        function salinTautan(tautan) {
+            // Menggunakan execCommand('copy') untuk kompatibilitas iFrame
+            const el = document.createElement('textarea');
+            el.value = tautan;
+            el.setAttribute('readonly', '');
+            el.style.position = 'absolute';
+            el.style.left = '-9999px';
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+
+            // Menampilkan pesan feedback
+            const feedback = document.getElementById('pesanFeedback');
+            feedback.classList.remove('opacity-0', 'pointer-events-none');
+            feedback.classList.add('opacity-100');
+
+            setTimeout(() => {
+                feedback.classList.remove('opacity-100');
+                feedback.classList.add('opacity-0', 'pointer-events-none');
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
